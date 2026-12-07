@@ -242,6 +242,7 @@ const BOOKS = [
 ['Gênesis','Gn'],['Êxodo','Êx'],['Levítico','Lv'],['Números','Nm'],['Deuteronômio','Dt'],['Josué','Js'],['Juízes','Jz'],['Rute','Rt'],['1 Samuel','1Sm'],['2 Samuel','2Sm'],['1 Reis','1Rs'],['2 Reis','2Rs'],['1 Crônicas','1Cr'],['2 Crônicas','2Cr'],['Esdras','Ed'],['Neemias','Ne'],['Ester','Et'],['Jó','Jó'],['Salmos','Sl'],['Provérbios','Pv'],['Eclesiastes','Ec'],['Cânticos','Ct'],['Isaías','Is'],['Jeremias','Jr'],['Lamentações','Lm'],['Ezequiel','Ez'],['Daniel','Dn'],['Oseias','Os'],['Joel','Jl'],['Amós','Am'],['Obadias','Ob'],['Jonas','Jn'],['Miqueias','Mq'],['Naum','Na'],['Habacuque','Hc'],['Sofonias','Sf'],['Ageu','Ag'],['Zacarias','Zc'],['Malaquias','Ml'],
 ['Mateus','Mt'],['Marcos','Mc'],['Lucas','Lc'],['João','Jo'],['Atos','At'],['Romanos','Rm'],['1 Coríntios','1Co'],['2 Coríntios','2Co'],['Gálatas','Gl'],['Efésios','Ef'],['Filipenses','Fp'],['Colossenses','Cl'],['1 Tessalonicenses','1Ts'],['2 Tessalonicenses','2Ts'],['1 Timóteo','1Tm'],['2 Timóteo','2Tm'],['Tito','Tt'],['Filemom','Fm'],['Hebreus','Hb'],['Tiago','Tg'],['1 Pedro','1Pe'],['2 Pedro','2Pe'],['1 João','1Jo'],['2 João','2Jo'],['3 João','3Jo'],['Judas','Jd'],['Apocalipse','Ap']];
 const NT = 39; // índice de Mateus
+const APP_VER = '3'; // acompanha o número em sw.js (biblia-v3)
 
 /* ================= Utilitários ================= */
 const $ = s => document.querySelector(s);
@@ -611,7 +612,7 @@ function drawSettings(){
   <div class="row"><div class="t">Cópia de segurança<small>${Object.keys(favs).length} favorito(s)</small></div>
     <div style="display:flex;gap:6px"><button class="pill" id="bkExp">Exportar</button><button class="pill" id="bkImp">Importar</button></div></div>
   <div class="lbl">Sobre</div>
-  <div style="font-size:13px;color:var(--tx2);line-height:1.5">Textos para uso pessoal, baixados do projeto aberto <i>thiagobodruk/biblia</i> e guardados somente neste aparelho. Toque em um versículo para favoritar, copiar ou comparar. Deslize para os lados para mudar de capítulo.</div>`;
+  <div style="font-size:13px;color:var(--tx2);line-height:1.5"><b>Versão do app: ${APP_VER}</b><br>Textos para uso pessoal, baixados do projeto aberto <i>thiagobodruk/biblia</i> e guardados somente neste aparelho. Toque em um versículo para favoritar, copiar ou comparar. Deslize para os lados para mudar de capítulo.</div>`;
   $('#setBody').innerHTML = h;
   $('#thIn').value = P.theme;
   $('#fsIn').oninput = e=>{ P.fs=+e.target.value; $('#fsVal').textContent=P.fs+'px'; applyPrefs(); savePrefs(); };
@@ -692,7 +693,12 @@ $('#wFile').onclick = ()=> $('#fileIn').click();
   const v = S.v; render(); scrollToVerse(v);
 })();
 
-if('serviceWorker' in navigator) window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){
+  const hadSW = !!navigator.serviceWorker.controller; let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(hadSW && !reloaded){ reloaded=true; location.reload(); } });
+  window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); });
+}
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Service worker: guarda o app para funcionar sem internet.
 // Ao atualizar o app no GitHub, aumente o número da versão abaixo.
-const CACHE = 'biblia-v2';
+const CACHE = 'biblia-v3';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,8 @@ self.addEventListener('fetch', e => {
     const cache = await caches.open(CACHE);
     try {
       const net = await Promise.race([
-        fetch(e.request),
+        // no-cache: sempre confere com o GitHub se há versão nova (ignora a cópia de 10 min do navegador)
+        fetch(e.request.url, { cache: 'no-cache' }),
         new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))
       ]);
       if (net && net.ok) cache.put(e.request, net.clone());
