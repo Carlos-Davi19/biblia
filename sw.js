@@ -1,6 +1,6 @@
 // Service worker: guarda o app para funcionar sem internet.
 // Ao atualizar o app no GitHub, aumente o número da versão abaixo.
-const CACHE = 'biblia-v1';
+const CACHE = 'biblia-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

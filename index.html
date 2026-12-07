@@ -111,6 +111,14 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 .pill.danger{color:#c0392b}
 select{background:var(--bg2);color:var(--tx);border:0;border-radius:10px;padding:8px 10px}
 input[type=range]{width:100%;accent-color:var(--ac)}
+.sw{position:relative;width:51px;height:31px;flex:none}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:background .2s}
+.sw span:before{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:99px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw input:checked+span{background:var(--ac)}
+.sw input:checked+span:before{transform:translateX(20px)}
+html.bold #content .v{font-weight:600}
+html.bold #content .v sup{font-weight:800}
 
 /* Menu do versículo */
 #act{position:fixed;inset:0;z-index:50;display:none;background:rgba(0,0,0,.35);align-items:flex-end}
@@ -259,7 +267,7 @@ const idbDel = k => idb('readwrite', s=>s.delete(k));
 const bible = {};        // sigla -> [livro][capítulo][versículo]
 const index = {};        // índice de busca por versão
 const S = Object.assign({ ver:'nvi', b:42, c:3, v:1, cmp:false }, LS.get('pos',{}));
-const P = Object.assign({ fs:20, theme:'auto' }, LS.get('prefs',{}));
+const P = Object.assign({ fs:20, theme:'auto', bold:false }, LS.get('prefs',{}));
 let favs = LS.get('favs', {});   // "b:c:v" -> timestamp
 let hist = [];                   // pilha para "Voltar"
 
@@ -268,6 +276,7 @@ function savePrefs(){ LS.set('prefs', P); }
 function applyPrefs(){
   document.documentElement.style.setProperty('--fs', P.fs+'px');
   document.documentElement.dataset.theme = P.theme;
+  document.documentElement.classList.toggle('bold', !!P.bold);
 }
 const loaded = () => Object.keys(VERS).filter(k=>bible[k]);
 const other = () => loaded().find(k=>k!==S.ver);
@@ -588,6 +597,8 @@ function drawSettings(){
   let h = `<div class="lbl">Leitura</div>
   <div class="row"><div class="t">Tamanho da letra <small id="fsVal">${P.fs}px</small></div></div>
   <input type="range" id="fsIn" min="14" max="32" step="1" value="${P.fs}">
+  <div class="row"><div class="t">Texto em negrito<small>Deixa a leitura mais forte e nítida</small></div>
+    <label class="sw"><input type="checkbox" id="boldIn"${P.bold?' checked':''}><span></span></label></div>
   <div class="row"><div class="t">Tema</div><select id="thIn">
     <option value="auto">Automático</option><option value="light">Claro</option><option value="sepia">Sépia</option><option value="dark">Escuro</option></select></div>
   <div class="lbl">Versões guardadas neste aparelho</div>`;
@@ -605,6 +616,7 @@ function drawSettings(){
   $('#thIn').value = P.theme;
   $('#fsIn').oninput = e=>{ P.fs=+e.target.value; $('#fsVal').textContent=P.fs+'px'; applyPrefs(); savePrefs(); };
   $('#fsIn').onchange = ()=>{ render(); scrollToVerse(S.v); };
+  $('#boldIn').onchange = e=>{ P.bold=e.target.checked; applyPrefs(); savePrefs(); };
   $('#thIn').onchange = e=>{ P.theme=e.target.value; applyPrefs(); savePrefs(); };
   $('#impBtn').onclick = ()=> $('#fileIn').click();
   $('#bkExp').onclick = exportFavs;
