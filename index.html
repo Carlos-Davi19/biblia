@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bíblia">
+<meta name="theme-color" content="#fbf8f1">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Bíblia</title>
+<style>
+:root{
+  --bg:#fbf8f1; --bg2:#f2ece0; --card:#ffffff; --tx:#2a2723; --tx2:#6f675c; --line:#e3dccd;
+  --ac:#8a5a2b; --ac-tx:#fff; --fav:#fbe9a6; --flash:#f6dca0; --alt:#7a6f60;
+  --fs:20px;
+  --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --rd:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+html[data-theme="dark"]{--bg:#141619;--bg2:#1d2024;--card:#22262b;--tx:#e7e3db;--tx2:#9d968b;--line:#30353b;--ac:#d6a565;--ac-tx:#1a1a1a;--fav:#4a3f1c;--flash:#5a4a22;--alt:#a89f92}
+html[data-theme="sepia"]{--bg:#f4ead5;--bg2:#eadcc0;--card:#fbf3e2;--tx:#3d3020;--tx2:#7a6a52;--line:#dccaa6;--ac:#8a5a2b;--fav:#f1d98a;--flash:#e9c77c;--alt:#6d5d45}
+@media (prefers-color-scheme:dark){
+  html[data-theme="auto"]{--bg:#141619;--bg2:#1d2024;--card:#22262b;--tx:#e7e3db;--tx2:#9d968b;--line:#30353b;--ac:#d6a565;--ac-tx:#1a1a1a;--fav:#4a3f1c;--flash:#5a4a22;--alt:#a89f92}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--ui)}
+body{min-height:100vh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select{font:inherit;font-size:16px}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Cabeçalho */
+#top{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(var(--st) + 6px) 8px 6px;display:flex;align-items:center;gap:6px}
+#top .ib{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;color:var(--tx2)}
+#title{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:42px;border-radius:12px;background:var(--bg2);font-weight:650;font-size:18px;min-width:0}
+#title span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#title svg{width:16px;height:16px;flex:none}
+#verBtn{height:42px;min-width:58px;padding:0 10px;border-radius:12px;background:var(--ac);color:var(--ac-tx);font-weight:700;font-size:14px;letter-spacing:.5px}
+
+/* Leitura */
+#content{padding:calc(var(--st) + 70px) 20px calc(var(--sb) + 96px);max-width:720px;margin:0 auto;font-family:var(--rd);font-size:var(--fs);line-height:1.6}
+#content h1{font-family:var(--ui);font-size:15px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:1.5px;text-align:center;margin:10px 0 4px}
+#content h2{font-family:var(--rd);font-size:2.2em;font-weight:400;text-align:center;margin:0 0 18px;color:var(--ac)}
+.v{margin:0 -8px;padding:3px 8px;border-radius:8px;transition:background .6s}
+.v sup{font-family:var(--ui);font-size:.55em;font-weight:700;color:var(--ac);margin-right:4px;vertical-align:.5em}
+.v.fav{background:var(--fav)}
+.v.flash{background:var(--flash)}
+.v .alt{display:block;margin:4px 0 8px;padding-left:10px;border-left:3px solid var(--line);color:var(--alt);font-size:.88em}
+.v .alt b{font-family:var(--ui);font-size:.65em;letter-spacing:.5px;margin-right:4px}
+.v .pri b{font-family:var(--ui);font-size:.65em;letter-spacing:.5px;margin-right:4px;color:var(--ac)}
+.cmp .v{margin-bottom:6px}
+.chapnav{display:flex;gap:10px;margin:34px 0 10px;font-family:var(--ui)}
+.chapnav button{flex:1;padding:14px 10px;border-radius:14px;background:var(--bg2);font-size:15px;font-weight:600}
+.chapnav button.next{background:var(--ac);color:var(--ac-tx)}
+.anim-l{animation:inL .22s ease-out}.anim-r{animation:inR .22s ease-out}
+@keyframes inL{from{opacity:.2;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes inR{from{opacity:.2;transform:translateX(-40px)}to{opacity:1;transform:none}}
+
+/* Barra inferior */
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:6px 10px calc(var(--sb) + 6px);display:flex;justify-content:space-between}
+#bar button{flex:1;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--tx2);font-size:10.5px;border-radius:12px}
+#bar button.on{color:var(--ac)}
+#bar button:disabled{opacity:.3}
+#back{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 72px);z-index:19;display:none;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.15);border-radius:99px;padding:6px 6px 6px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+#back.show{display:flex}
+#back .x{width:28px;height:28px;border-radius:99px;display:grid;place-items:center;background:var(--bg2);color:var(--tx2)}
+#back .x svg{width:14px;height:14px}
+
+/* Telas sobrepostas */
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column}
+.sheet.open{display:flex}
+.sh-top{padding:calc(var(--st) + 8px) 12px 8px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.sh-top h3{flex:1;margin:0;font-size:18px;text-align:center}
+.sh-top .lnk{color:var(--ac);font-weight:600;font-size:16px;padding:8px 6px;min-width:70px;text-align:left}
+.sh-top .lnk.r{text-align:right}
+.sh-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(var(--sb) + 20px)}
+.field{display:flex;gap:8px;align-items:center;background:var(--bg2);border-radius:12px;padding:0 12px;margin-bottom:12px}
+.field input{flex:1;border:0;background:none;color:var(--tx);height:44px;outline:none;min-width:0}
+.field svg{color:var(--tx2);width:18px;height:18px}
+.hint{font-size:13px;color:var(--tx2);margin:-6px 2px 12px;min-height:16px}
+.seg{display:flex;background:var(--bg2);border-radius:10px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;padding:8px;border-radius:8px;font-size:14px;font-weight:600;color:var(--tx2)}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.grid{display:grid;gap:8px}
+.g-books{grid-template-columns:repeat(3,1fr)}
+.g-nums{grid-template-columns:repeat(5,1fr)}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;font-weight:600}
+.g-books .cell{padding:9px 4px 8px}
+.g-books .cell b{display:block;font-size:17px}
+.g-books .cell small{display:block;font-size:11.5px;color:var(--tx2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-nums .cell{font-size:17px;padding:14px 0}
+.cell.cur{background:var(--ac);color:var(--ac-tx);border-color:var(--ac)}
+.cell.cur small{color:var(--ac-tx);opacity:.85}
+.big{display:block;width:100%;padding:14px;border-radius:14px;background:var(--ac);color:var(--ac-tx);font-weight:650;font-size:16px;margin-bottom:12px;text-align:center}
+.big.sec{background:var(--bg2);color:var(--tx)}
+.lbl{font-size:13px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.8px;margin:16px 2px 8px}
+.res{padding:12px 4px;border-bottom:1px solid var(--line);font-family:var(--rd);font-size:16.5px;line-height:1.45}
+.res .r{font-family:var(--ui);font-weight:700;font-size:13px;color:var(--ac);display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.res mark{background:var(--fav);color:inherit;border-radius:3px;padding:0 1px}
+.res .rm{color:var(--tx2);padding:4px}
+.res .rm svg{width:18px;height:18px}
+.empty{color:var(--tx2);text-align:center;padding:40px 20px;line-height:1.5}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.row .t{font-weight:600}.row small{display:block;color:var(--tx2);font-size:13px;font-weight:400;margin-top:2px}
+.pill{padding:8px 12px;border-radius:10px;background:var(--bg2);font-size:14px;font-weight:600}
+.pill.ac{background:var(--ac);color:var(--ac-tx)}
+.pill.danger{color:#c0392b}
+select{background:var(--bg2);color:var(--tx);border:0;border-radius:10px;padding:8px 10px}
+input[type=range]{width:100%;accent-color:var(--ac)}
+
+/* Menu do versículo */
+#act{position:fixed;inset:0;z-index:50;display:none;background:rgba(0,0,0,.35);align-items:flex-end}
+#act.open{display:flex}
+#act .box{background:var(--card);width:100%;border-radius:18px 18px 0 0;padding:14px 14px calc(var(--sb) + 14px);max-height:80vh;overflow:auto}
+#act .ref{font-weight:700;color:var(--ac);margin:2px 4px 8px}
+#act .txt{font-family:var(--rd);font-size:17px;line-height:1.45;margin:0 4px 12px;max-height:40vh;overflow:auto}
+#act .txt .alt{display:block;margin-top:8px;color:var(--alt)}
+#act .txt b{font-family:var(--ui);font-size:12px;color:var(--ac)}
+#act .btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#act .btns button{background:var(--bg2);border-radius:14px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600}
+#act .cancel{width:100%;margin-top:10px;padding:14px;border-radius:14px;background:var(--bg2);font-weight:600}
+
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 120px);transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#toast.show{opacity:1}
+
+/* Boas-vindas */
+#welcome{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;flex-direction:column;justify-content:center;padding:30px 26px calc(var(--sb) + 30px);text-align:center}
+#welcome.open{display:flex}
+#welcome h1{font-family:var(--rd);font-weight:400;font-size:40px;color:var(--ac);margin:0 0 8px}
+#welcome p{color:var(--tx2);line-height:1.5;margin:0 0 24px}
+#wStatus{min-height:22px;color:var(--tx2);font-size:14px;margin-top:6px}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <button class="ib" id="setBtn" aria-label="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  <button id="title"><span id="titleTx">Bíblia</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button id="verBtn" aria-label="Trocar versão">NVI</button>
+</header>
+
+<main id="content"></main>
+
+<button id="back"><span id="backTx"></span><span class="x" id="backX"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></span></button>
+
+<nav id="bar">
+  <button id="bPrev"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Anterior</button>
+  <button id="bSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Buscar</button>
+  <button id="bFav"><svg viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Favoritos</button>
+  <button id="bCmp"><svg viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></svg>Comparar</button>
+  <button id="bNext"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>Próximo</button>
+</nav>
+
+<!-- Seletor Livro / Capítulo / Versículo -->
+<section class="sheet" id="picker">
+  <div class="sh-top">
+    <button class="lnk" id="pkBack"></button>
+    <h3 id="pkTitle">Livros</h3>
+    <button class="lnk r" id="pkClose">Fechar</button>
+  </div>
+  <div class="sh-body">
+    <div class="field"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg><input id="refIn" placeholder="Ir para… ex.: jo 3 16, sl 23, 1co 13" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div>
+    <div class="hint" id="refHint"></div>
+    <div id="pkBody"></div>
+  </div>
+</section>
+
+<!-- Busca -->
+<section class="sheet" id="search">
+  <div class="sh-top">
+    <span class="lnk"></span><h3>Buscar</h3><button class="lnk r" data-close>Fechar</button>
+  </div>
+  <div class="sh-body">
+    <div class="field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="sIn" type="search" placeholder="Palavras ou &quot;frase exata&quot;" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>
+    <div class="seg" id="sScope">
+      <button data-s="all" class="on">Tudo</button><button data-s="at">AT</button><button data-s="nt">NT</button><button data-s="book" id="sBookBtn">Livro</button>
+    </div>
+    <div class="hint" id="sInfo"></div>
+    <div id="sRes"></div>
+  </div>
+</section>
+
+<!-- Favoritos -->
+<section class="sheet" id="favs">
+  <div class="sh-top"><span class="lnk"></span><h3>Favoritos</h3><button class="lnk r" data-close>Fechar</button></div>
+  <div class="sh-body" id="favBody"></div>
+</section>
+
+<!-- Configurações -->
+<section class="sheet" id="settings">
+  <div class="sh-top"><span class="lnk"></span><h3>Configurações</h3><button class="lnk r" data-close>Fechar</button></div>
+  <div class="sh-body" id="setBody"></div>
+</section>
+
+<!-- Ações do versículo -->
+<div id="act"><div class="box">
+  <div class="ref" id="actRef"></div>
+  <div class="txt" id="actTxt"></div>
+  <div class="btns">
+    <button id="aFav"><svg viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span id="aFavTx">Favoritar</span></button>
+    <button id="aCopy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copiar</button>
+    <button id="aShare"><svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>Enviar</button>
+    <button id="aCmp"><svg viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></svg>Comparar</button>
+  </div>
+  <button class="cancel" id="aClose">Fechar</button>
+</div></div>
+
+<!-- Primeira abertura -->
+<section id="welcome">
+  <h1>Bíblia</h1>
+  <p>Para começar, baixe os textos da <b>NVI</b> e da <b>ACF</b>.<br>Eles ficam guardados neste iPhone e o app passa a funcionar sem internet.</p>
+  <button class="big" id="wDown">Baixar NVI e ACF</button>
+  <button class="big sec" id="wFile">Importar arquivo (.json)</button>
+  <div id="wStatus"></div>
+</section>
+
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<input type="file" id="bkIn" accept=".json,application/json" hidden>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================= Dados fixos ================= */
+const RAW = 'https://raw.githubusercontent.com/thiagobodruk/biblia/master/json/';
+const VERS = {
+  nvi: { sigla:'NVI', nome:'Nova Versão Internacional (tradicional)', url: RAW+'nvi.json' },
+  acf: { sigla:'ACF', nome:'Almeida Corrigida Fiel', url: RAW+'acf.json' }
+};
+const BOOKS = [
+['Gênesis','Gn'],['Êxodo','Êx'],['Levítico','Lv'],['Números','Nm'],['Deuteronômio','Dt'],['Josué','Js'],['Juízes','Jz'],['Rute','Rt'],['1 Samuel','1Sm'],['2 Samuel','2Sm'],['1 Reis','1Rs'],['2 Reis','2Rs'],['1 Crônicas','1Cr'],['2 Crônicas','2Cr'],['Esdras','Ed'],['Neemias','Ne'],['Ester','Et'],['Jó','Jó'],['Salmos','Sl'],['Provérbios','Pv'],['Eclesiastes','Ec'],['Cânticos','Ct'],['Isaías','Is'],['Jeremias','Jr'],['Lamentações','Lm'],['Ezequiel','Ez'],['Daniel','Dn'],['Oseias','Os'],['Joel','Jl'],['Amós','Am'],['Obadias','Ob'],['Jonas','Jn'],['Miqueias','Mq'],['Naum','Na'],['Habacuque','Hc'],['Sofonias','Sf'],['Ageu','Ag'],['Zacarias','Zc'],['Malaquias','Ml'],
+['Mateus','Mt'],['Marcos','Mc'],['Lucas','Lc'],['João','Jo'],['Atos','At'],['Romanos','Rm'],['1 Coríntios','1Co'],['2 Coríntios','2Co'],['Gálatas','Gl'],['Efésios','Ef'],['Filipenses','Fp'],['Colossenses','Cl'],['1 Tessalonicenses','1Ts'],['2 Tessalonicenses','2Ts'],['1 Timóteo','1Tm'],['2 Timóteo','2Tm'],['Tito','Tt'],['Filemom','Fm'],['Hebreus','Hb'],['Tiago','Tg'],['1 Pedro','1Pe'],['2 Pedro','2Pe'],['1 João','1Jo'],['2 João','2Jo'],['3 João','3Jo'],['Judas','Jd'],['Apocalipse','Ap']];
+const NT = 39; // índice de Mateus
+
+/* ================= Utilitários ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const ref = (b,c,v) => BOOKS[b][0]+' '+c+(v?':'+v:'');
+const LS = {
+  get(k,d){ try{ const v = localStorage.getItem('bib_'+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('bib_'+k, JSON.stringify(v)); }catch(e){} }
+};
+let toastT;
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1800); }
+
+/* ================= Armazenamento (IndexedDB) ================= */
+let dbP;
+function db(){ return dbP || (dbP = new Promise((res,rej)=>{ const r=indexedDB.open('biblia',1); r.onupgradeneeded=()=>r.result.createObjectStore('versoes'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); })); }
+async function idb(mode, fn){ const d=await db(); return new Promise((res,rej)=>{ const tx=d.transaction('versoes',mode); const r=fn(tx.objectStore('versoes')); tx.oncomplete=()=>res(r&&r.result); tx.onerror=()=>rej(tx.error); }); }
+const idbGet = k => idb('readonly', s=>s.get(k));
+const idbPut = (k,v) => idb('readwrite', s=>s.put(v,k));
+const idbDel = k => idb('readwrite', s=>s.delete(k));
+
+/* ================= Estado ================= */
+const bible = {};        // sigla -> [livro][capítulo][versículo]
+const index = {};        // índice de busca por versão
+const S = Object.assign({ ver:'nvi', b:42, c:3, v:1, cmp:false }, LS.get('pos',{}));
+const P = Object.assign({ fs:20, theme:'auto' }, LS.get('prefs',{}));
+let favs = LS.get('favs', {});   // "b:c:v" -> timestamp
+let hist = [];                   // pilha para "Voltar"
+
+function savePos(){ LS.set('pos', {ver:S.ver,b:S.b,c:S.c,v:S.v,cmp:S.cmp}); }
+function savePrefs(){ LS.set('prefs', P); }
+function applyPrefs(){
+  document.documentElement.style.setProperty('--fs', P.fs+'px');
+  document.documentElement.dataset.theme = P.theme;
+}
+const loaded = () => Object.keys(VERS).filter(k=>bible[k]);
+const other = () => loaded().find(k=>k!==S.ver);
+const nChap = b => bible[S.ver][b].length;
+
+/* ================= Validação / carga dos textos ================= */
+function parseBible(txt){
+  const d = JSON.parse(txt.replace(/^﻿/,''));
+  if(!Array.isArray(d) || d.length!==66) throw new Error('Arquivo não tem os 66 livros.');
+  const out = d.map(b => Array.isArray(b) ? b : b.chapters);
+  if(out.some(b => !Array.isArray(b) || !b.length || b.some(c=>!Array.isArray(c)))) throw new Error('Formato não reconhecido.');
+  return out;
+}
+async function download(k, status){
+  status && status('Baixando '+VERS[k].sigla+'…');
+  const r = await fetch(VERS[k].url, {cache:'no-store'});
+  if(!r.ok) throw new Error('Falha no download ('+r.status+')');
+  const data = parseBible(await r.text());
+  await idbPut(k, data); bible[k] = data; delete index[k];
+}
+function guessVersion(name, data){
+  const n = norm(name);
+  if(n.includes('nvi')) return 'nvi';
+  if(n.includes('acf')) return 'acf';
+  const jo316 = norm(data[42][2][15]||'');
+  return jo316.includes('tanto amou') ? 'nvi' : 'acf';
+}
+async function importFile(file){
+  const data = parseBible(await file.text());
+  const k = guessVersion(file.name, data);
+  await idbPut(k, data); bible[k]=data; delete index[k];
+  return k;
+}
+
+/* ================= Leitura ================= */
+let curEls = [];
+function render(anim){
+  if(!bible[S.ver]) S.ver = loaded()[0];
+  const bk = bible[S.ver];
+  S.b = Math.min(Math.max(S.b,0),65);
+  S.c = Math.min(Math.max(S.c,1), bk[S.b].length);
+  const pri = bk[S.b][S.c-1];
+  const o = S.cmp ? other() : null;
+  const sec = o ? (bible[o][S.b][S.c-1] || []) : null;
+  const n = Math.max(pri.length, sec ? sec.length : 0);
+  let h = `<h1>${esc(BOOKS[S.b][0])}</h1><h2>${S.c}</h2>`;
+  for(let i=0;i<n;i++){
+    const k = S.b+':'+S.c+':'+(i+1);
+    const p = pri[i] != null ? esc(pri[i]) : '<i>(versículo não presente nesta versão)</i>';
+    if(sec){
+      const s = sec[i] != null ? esc(sec[i]) : '<i>(não presente)</i>';
+      h += `<p class="v${favs[k]?' fav':''}" data-v="${i+1}"><sup>${i+1}</sup><span class="pri"><b>${VERS[S.ver].sigla}</b>${p}</span><span class="alt"><b>${VERS[o].sigla}</b>${s}</span></p>`;
+    } else {
+      h += `<p class="v${favs[k]?' fav':''}" data-v="${i+1}"><sup>${i+1}</sup>${p}</p>`;
+    }
+  }
+  const pv = prevOf(S.b,S.c), nx = nextOf(S.b,S.c);
+  h += `<div class="chapnav">${pv?`<button class="prev" data-go="${pv.join(',')}">‹ ${esc(BOOKS[pv[0]][1])} ${pv[1]}</button>`:''}${nx?`<button class="next" data-go="${nx.join(',')}">${esc(BOOKS[nx[0]][0])} ${nx[1]} ›</button>`:''}</div>`;
+  const ct = $('#content');
+  ct.className = S.cmp && o ? 'cmp' : '';
+  ct.innerHTML = h;
+  if(anim){ ct.classList.add(anim); setTimeout(()=>ct.classList.remove(anim),250); }
+  curEls = [...ct.querySelectorAll('.v')];
+  $('#titleTx').textContent = BOOKS[S.b][0]+' '+S.c;
+  $('#verBtn').textContent = VERS[S.ver].sigla;
+  $('#verBtn').style.opacity = loaded().length>1 ? 1 : .6;
+  $('#bCmp').classList.toggle('on', S.cmp && !!o);
+  $('#bPrev').disabled = !pv; $('#bNext').disabled = !nx;
+  savePos();
+}
+function prevOf(b,c){ if(c>1) return [b,c-1]; if(b>0) return [b-1, bible[S.ver][b-1].length]; return null; }
+function nextOf(b,c){ if(c<nChap(b)) return [b,c+1]; if(b<65) return [b+1,1]; return null; }
+function headerH(){ return $('#top').offsetHeight; }
+function scrollToVerse(v, flash){
+  const el = curEls[v-1];
+  if(!el || v<=1){ window.scrollTo(0,0); }
+  else window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - headerH() - 10);
+  if(flash && el){ el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'), 2200); }
+}
+function go(b,c,v=1,opt={}){
+  if(opt.push !== false && (b!==S.b || c!==S.c)){
+    hist.push({b:S.b,c:S.c,v:S.v}); if(hist.length>30) hist.shift();
+  }
+  S.b=b; S.c=c; S.v=v||1;
+  render(opt.anim);
+  scrollToVerse(S.v, opt.flash);
+  updBack();
+}
+function step(dir){
+  const t = dir>0 ? nextOf(S.b,S.c) : prevOf(S.b,S.c);
+  if(t) go(t[0], t[1], 1, {push:false, anim: dir>0?'anim-l':'anim-r'});
+}
+function updBack(){
+  const h = hist[hist.length-1];
+  $('#back').classList.toggle('show', !!h);
+  if(h) $('#backTx').textContent = '↩ Voltar para '+ref(h.b,h.c,h.v>1?h.v:0);
+}
+// verso visível no topo (para manter a posição ao trocar versão/tamanho)
+let scT;
+window.addEventListener('scroll', ()=>{
+  if(scT) return;
+  scT = requestAnimationFrame(()=>{
+    scT=null; const top = headerH()+12;
+    for(const el of curEls){ if(el.getBoundingClientRect().bottom > top){ S.v = +el.dataset.v; break; } }
+    savePos();
+  });
+}, {passive:true});
+
+/* Deslizar para trocar de capítulo */
+let tx0=0, ty0=0, tt0=0, track=false;
+const ctEl = document.getElementById('content');
+ctEl.addEventListener('touchstart', e=>{ if(e.touches.length!==1){track=false;return;} track=true; tx0=e.touches[0].clientX; ty0=e.touches[0].clientY; tt0=Date.now(); }, {passive:true});
+ctEl.addEventListener('touchend', e=>{
+  if(!track) return; track=false;
+  const t=e.changedTouches[0], dx=t.clientX-tx0, dy=t.clientY-ty0;
+  if(Date.now()-tt0<700 && Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*2) step(dx<0?1:-1);
+}, {passive:true});
+
+/* Toque no versículo */
+let actKey=null, tapMoved=false;
+ctEl.addEventListener('touchmove', ()=>{ tapMoved=true; }, {passive:true});
+ctEl.addEventListener('touchstart', ()=>{ tapMoved=false; }, {passive:true});
+ctEl.addEventListener('click', e=>{
+  const g = e.target.closest('[data-go]');
+  if(g){ const [b,c]=g.dataset.go.split(',').map(Number); go(b,c,1,{push:false, anim: g.classList.contains('next')?'anim-l':'anim-r'}); return; }
+  const v = e.target.closest('.v'); if(!v || tapMoved) return;
+  if(window.getSelection && String(window.getSelection()).length) return;
+  openAct(S.b,S.c,+v.dataset.v);
+});
+
+/* ================= Ações do versículo ================= */
+let act = null;
+function verseText(k,b,c,v){ return (bible[k] && bible[k][b][c-1] && bible[k][b][c-1][v-1]) || ''; }
+function openAct(b,c,v, showCmp){
+  act = {b,c,v}; const key=b+':'+c+':'+v;
+  $('#actRef').textContent = ref(b,c,v);
+  let h = `<b>${VERS[S.ver].sigla}</b> ${esc(verseText(S.ver,b,c,v))}`;
+  const o = other();
+  if(showCmp && o) h += `<span class="alt"><b>${VERS[o].sigla}</b> ${esc(verseText(o,b,c,v))}</span>`;
+  $('#actTxt').innerHTML = h;
+  $('#aFavTx').textContent = favs[key] ? 'Desmarcar' : 'Favoritar';
+  $('#aCmp').style.display = o ? '' : 'none';
+  $('#act').classList.add('open');
+}
+function closeAct(){ $('#act').classList.remove('open'); }
+$('#act').addEventListener('click', e=>{ if(e.target.id==='act') closeAct(); });
+$('#aClose').onclick = closeAct;
+$('#aCmp').onclick = ()=> openAct(act.b,act.c,act.v,true);
+$('#aFav').onclick = ()=>{
+  const k = act.b+':'+act.c+':'+act.v;
+  if(favs[k]) delete favs[k]; else favs[k]=Date.now();
+  LS.set('favs',favs);
+  const el = act.b===S.b && act.c===S.c && curEls[act.v-1]; if(el) el.classList.toggle('fav', !!favs[k]);
+  toast(favs[k]?'Adicionado aos favoritos':'Removido dos favoritos'); closeAct();
+};
+function shareText(){ return `"${verseText(S.ver,act.b,act.c,act.v)}"\n${ref(act.b,act.c,act.v)} (${VERS[S.ver].sigla})`; }
+$('#aCopy').onclick = async ()=>{
+  const t = shareText();
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+  toast('Versículo copiado'); closeAct();
+};
+$('#aShare').onclick = async ()=>{
+  const t = shareText();
+  if(navigator.share){ try{ await navigator.share({text:t}); }catch(e){} }
+  else { try{ await navigator.clipboard.writeText(t); toast('Copiado'); }catch(e){} }
+  closeAct();
+};
+
+/* ================= Telas ================= */
+function openSheet(id){ document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden'; }
+function closeSheet(id){ document.getElementById(id).classList.remove('open'); if(!document.querySelector('.sheet.open')) document.body.style.overflow=''; }
+document.querySelectorAll('[data-close]').forEach(b=> b.onclick = ()=> closeSheet(b.closest('.sheet').id));
+
+/* ---------- Seletor ---------- */
+const PK = { step:'chap', b:0, c:1, test:'at' };
+function openPicker(){
+  PK.step='chap'; PK.b=S.b; PK.test = S.b>=NT?'nt':'at';
+  $('#refIn').value=''; $('#refHint').textContent='';
+  drawPicker(); openSheet('picker');
+  $('#picker .sh-body').scrollTop = 0;
+}
+function drawPicker(){
+  const body=$('#pkBody'); let h='';
+  if(PK.step==='books'){
+    $('#pkTitle').textContent='Livros'; $('#pkBack').textContent='';
+    h += `<div class="seg" id="pkSeg"><button data-t="at" class="${PK.test==='at'?'on':''}">Antigo Testamento</button><button data-t="nt" class="${PK.test==='nt'?'on':''}">Novo Testamento</button></div><div class="grid g-books">`;
+    const [a,z] = PK.test==='at' ? [0,NT] : [NT,66];
+    for(let i=a;i<z;i++) h += `<button class="cell${i===S.b?' cur':''}" data-b="${i}"><b>${esc(BOOKS[i][1])}</b><small>${esc(BOOKS[i][0])}</small></button>`;
+    h += '</div>';
+  } else if(PK.step==='chap'){
+    $('#pkTitle').textContent=BOOKS[PK.b][0]; $('#pkBack').textContent='‹ Livros';
+    h += '<div class="lbl">Capítulo</div><div class="grid g-nums">';
+    for(let i=1;i<=nChap(PK.b);i++) h += `<button class="cell${PK.b===S.b&&i===S.c?' cur':''}" data-c="${i}">${i}</button>`;
+    h += '</div>';
+  } else {
+    $('#pkTitle').textContent=BOOKS[PK.b][0]+' '+PK.c; $('#pkBack').textContent='‹ Capítulos';
+    h += `<button class="big" data-v="1">Ler ${esc(BOOKS[PK.b][0])} ${PK.c} desde o início</button><div class="lbl">Ou escolha o versículo</div><div class="grid g-nums">`;
+    const n = bible[S.ver][PK.b][PK.c-1].length;
+    for(let i=1;i<=n;i++) h += `<button class="cell" data-v="${i}">${i}</button>`;
+    h += '</div>';
+  }
+  body.innerHTML = h;
+  $('#picker .sh-body').scrollTop = 0;
+}
+$('#pkBody').addEventListener('click', e=>{
+  const t = e.target.closest('button'); if(!t) return;
+  if(t.dataset.t){ PK.test=t.dataset.t; drawPicker(); return; }
+  if(t.dataset.b!=null){ PK.b=+t.dataset.b; PK.step='chap'; drawPicker(); return; }
+  if(t.dataset.c!=null){ PK.c=+t.dataset.c; PK.step='verse'; drawPicker(); return; }
+  if(t.dataset.v!=null){ closeSheet('picker'); const v=+t.dataset.v; go(PK.b, PK.c, v, {flash: v>1}); }
+});
+$('#pkBack').onclick = ()=>{ if(PK.step==='verse') PK.step='chap'; else if(PK.step==='chap'){ PK.step='books'; PK.test = PK.b>=NT?'nt':'at'; } drawPicker(); };
+$('#pkClose').onclick = ()=> closeSheet('picker');
+
+/* ---------- Referência rápida ---------- */
+const ALIAS = { job:17, jo:42, joao:42, sal:18, salmo:18, cantares:21, cant:21, cantico:21, at:43, atos:43, fil:49, fl:49, apoc:65, lam:24, ecl:20, mt:39, mc:40, mr:40, lc:41, ex:1, rm:44, rom:44, dt:4, deut:4, os:27, ap:65 };
+const BOOKKEYS = BOOKS.map(([n,a])=>({ n: norm(n).replace(/\s/g,''), a: norm(a) }));
+function findBook(tok){
+  const raw = tok.toLowerCase().replace(/[\s.]/g,'');
+  if(raw==='jó') return 17;
+  const t = norm(raw); if(!t) return -1;
+  if(ALIAS[t]!=null) return ALIAS[t];
+  let i = BOOKKEYS.findIndex(k=>k.a===t); if(i>=0) return i;
+  i = BOOKKEYS.findIndex(k=>k.n===t); if(i>=0) return i;
+  i = BOOKKEYS.findIndex(k=>k.n.startsWith(t)); return i;
+}
+function parseRef(s){
+  const m = s.trim().match(/^([123]?\s*[a-zA-ZÀ-ÿ.]+)\s*(\d+)?(?:\s*[:.,\s]\s*(\d+))?(?:\s*-\s*\d+)?\s*$/);
+  if(!m) return null;
+  const b = findBook(m[1]); if(b<0) return null;
+  const bk = bible[S.ver][b];
+  let c = m[2] ? +m[2] : 1; if(c<1||c>bk.length) return {b, err:`${BOOKS[b][0]} tem ${bk.length} capítulos`};
+  let v = m[3] ? +m[3] : 1; if(v<1||v>bk[c-1].length) return {b,c, err:`${BOOKS[b][0]} ${c} tem ${bk[c-1].length} versículos`};
+  return {b,c,v, hasV: !!m[3]};
+}
+$('#refIn').addEventListener('input', e=>{
+  const r = e.target.value.trim() ? parseRef(e.target.value) : null;
+  $('#refHint').textContent = !e.target.value.trim() ? '' : !r ? 'Não reconheci a referência' : r.err ? r.err : '→ '+ref(r.b,r.c,r.hasV?r.v:0);
+});
+$('#refIn').addEventListener('keydown', e=>{
+  if(e.key!=='Enter') return;
+  const r = parseRef(e.target.value); if(!r || r.err){ toast(r&&r.err || 'Referência não reconhecida'); return; }
+  e.target.blur(); closeSheet('picker'); go(r.b,r.c,r.v,{flash:r.hasV});
+});
+
+/* ---------- Busca ---------- */
+let scope='all';
+function buildIndex(k){
+  if(index[k]) return index[k];
+  const arr=[]; bible[k].forEach((bk,b)=>bk.forEach((ch,c)=>ch.forEach((t,v)=>arr.push({b,c:c+1,v:v+1,t,n:norm(t)}))));
+  return index[k]=arr;
+}
+// palavra precisa começar com o termo: "amor" acha "amor", "amoroso", mas não "clamor"
+const isW = ch => /[a-z0-9]/.test(ch||'');
+function wordIdx(ns, t, from){ let i=from; while((i=ns.indexOf(t,i))>=0){ if(!isW(ns[i-1])) return i; i++; } return -1; }
+function res_ok(n, terms){ return terms.every(t=>wordIdx(n,t,0)>=0); }
+function highlight(text, terms){
+  // normaliza caractere a caractere para manter as posições
+  const chars=[...text]; const nn = chars.map(ch=>norm(ch));
+  if(nn.some(x=>x.length!==1)) return esc(text);
+  const ns = nn.join(''); const mark = new Array(chars.length).fill(false);
+  for(const t of terms){ let i=0; while(t && (i=wordIdx(ns,t,i))>=0){ for(let j=i;j<i+t.length;j++) mark[j]=true; i+=t.length; } }
+  let h='', open=false;
+  chars.forEach((ch,i)=>{ if(mark[i]&&!open){h+='<mark>';open=true;} if(!mark[i]&&open){h+='</mark>';open=false;} h+=esc(ch); });
+  return h + (open?'</mark>':'');
+}
+let sT;
+function doSearch(){
+  const q = $('#sIn').value.trim(); const out=$('#sRes'); const info=$('#sInfo');
+  if(q.length<2){ out.innerHTML=''; info.textContent=''; return; }
+  const phrase = q.match(/^"(.+)"$/);
+  const full = norm(phrase ? phrase[1] : q).replace(/\s+/g,' ');
+  let terms = phrase ? [full] : full.split(' ').filter(Boolean);
+  if(terms.length>1) terms = terms.filter(t=>t.length>1) ;
+  if(!terms.length) terms=[full];
+  const idx = buildIndex(S.ver);
+  let res = idx.filter(x=>{
+    if(scope==='at' && x.b>=NT) return false;
+    if(scope==='nt' && x.b<NT) return false;
+    if(scope==='book' && x.b!==S.b) return false;
+    return res_ok(x.n, terms);
+  });
+  // frase exata aparece primeiro, depois os demais na ordem bíblica
+  if(!phrase && terms.length>1){ const a=[],b=[]; res.forEach(x=>(wordIdx(x.n,full,0)>=0?a:b).push(x)); res=a.concat(b); }
+  const MAX=300;
+  info.textContent = res.length ? `${res.length} versículo${res.length>1?'s':''} na ${VERS[S.ver].sigla}${res.length>MAX?' — mostrando os primeiros '+MAX:''}` : '';
+  out.innerHTML = res.length ? res.slice(0,MAX).map(x=>`<div class="res" data-r="${x.b},${x.c},${x.v}"><div class="r">${esc(ref(x.b,x.c,x.v))}</div>${highlight(x.t,terms)}</div>`).join('')
+    : `<div class="empty">Nenhum versículo encontrado.</div>`;
+}
+$('#sIn').addEventListener('input', ()=>{ clearTimeout(sT); sT=setTimeout(doSearch, 350); });
+$('#sIn').addEventListener('keydown', e=>{ if(e.key==='Enter'){ clearTimeout(sT); doSearch(); e.target.blur(); } });
+$('#sScope').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return; scope=b.dataset.s;
+  $('#sScope').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); doSearch();
+});
+$('#sRes').addEventListener('click', e=>{
+  const r=e.target.closest('[data-r]'); if(!r) return;
+  const [b,c,v]=r.dataset.r.split(',').map(Number); closeSheet('search'); go(b,c,v,{flash:true});
+});
+
+/* ---------- Favoritos ---------- */
+function drawFavs(){
+  const keys = Object.keys(favs).sort((a,b)=>favs[b]-favs[a]);
+  $('#favBody').innerHTML = !keys.length ? '<div class="empty">Nenhum favorito ainda.<br>Toque em um versículo durante a leitura e escolha <b>Favoritar</b>.</div>'
+   : keys.map(k=>{ const [b,c,v]=k.split(':').map(Number);
+      return `<div class="res" data-r="${b},${c},${v}"><div class="r"><span>${esc(ref(b,c,v))}</span><button class="rm" data-rm="${k}" aria-label="Remover"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></div>${esc(verseText(S.ver,b,c,v))}</div>`; }).join('');
+}
+$('#favBody').addEventListener('click', e=>{
+  const rm=e.target.closest('[data-rm]');
+  if(rm){ delete favs[rm.dataset.rm]; LS.set('favs',favs); drawFavs(); render(); scrollToVerse(S.v); return; }
+  const r=e.target.closest('[data-r]'); if(!r) return;
+  const [b,c,v]=r.dataset.r.split(',').map(Number); closeSheet('favs'); go(b,c,v,{flash:true});
+});
+
+/* ---------- Configurações ---------- */
+function drawSettings(){
+  let h = `<div class="lbl">Leitura</div>
+  <div class="row"><div class="t">Tamanho da letra <small id="fsVal">${P.fs}px</small></div></div>
+  <input type="range" id="fsIn" min="14" max="32" step="1" value="${P.fs}">
+  <div class="row"><div class="t">Tema</div><select id="thIn">
+    <option value="auto">Automático</option><option value="light">Claro</option><option value="sepia">Sépia</option><option value="dark">Escuro</option></select></div>
+  <div class="lbl">Versões guardadas neste aparelho</div>`;
+  for(const k in VERS){
+    h += `<div class="row"><div class="t">${VERS[k].sigla}<small>${esc(VERS[k].nome)}${bible[k]?'':' — não instalada'}</small></div>
+      ${bible[k] ? `<button class="pill danger" data-del="${k}">Remover</button>` : `<button class="pill ac" data-dl="${k}">Baixar</button>`}</div>`;
+  }
+  h += `<button class="big sec" id="impBtn" style="margin-top:12px">Importar versão de arquivo (.json)</button>
+  <div class="lbl">Favoritos</div>
+  <div class="row"><div class="t">Cópia de segurança<small>${Object.keys(favs).length} favorito(s)</small></div>
+    <div style="display:flex;gap:6px"><button class="pill" id="bkExp">Exportar</button><button class="pill" id="bkImp">Importar</button></div></div>
+  <div class="lbl">Sobre</div>
+  <div style="font-size:13px;color:var(--tx2);line-height:1.5">Textos para uso pessoal, baixados do projeto aberto <i>thiagobodruk/biblia</i> e guardados somente neste aparelho. Toque em um versículo para favoritar, copiar ou comparar. Deslize para os lados para mudar de capítulo.</div>`;
+  $('#setBody').innerHTML = h;
+  $('#thIn').value = P.theme;
+  $('#fsIn').oninput = e=>{ P.fs=+e.target.value; $('#fsVal').textContent=P.fs+'px'; applyPrefs(); savePrefs(); };
+  $('#fsIn').onchange = ()=>{ render(); scrollToVerse(S.v); };
+  $('#thIn').onchange = e=>{ P.theme=e.target.value; applyPrefs(); savePrefs(); };
+  $('#impBtn').onclick = ()=> $('#fileIn').click();
+  $('#bkExp').onclick = exportFavs;
+  $('#bkImp').onclick = ()=> $('#bkIn').click();
+}
+$('#setBody').addEventListener('click', async e=>{
+  const d=e.target.closest('[data-dl]'), r=e.target.closest('[data-del]');
+  if(d){ d.textContent='Baixando…'; d.disabled=true;
+    try{ await download(d.dataset.dl); toast(VERS[d.dataset.dl].sigla+' instalada'); render(); scrollToVerse(S.v); }
+    catch(err){ toast('Erro: '+err.message); }
+    drawSettings(); }
+  if(r){ const k=r.dataset.del;
+    if(loaded().length<2){ toast('Mantenha ao menos uma versão'); return; }
+    if(!confirm('Remover a '+VERS[k].sigla+' deste aparelho?')) return;
+    await idbDel(k); delete bible[k]; delete index[k]; if(S.ver===k) S.ver=loaded()[0];
+    render(); drawSettings(); }
+});
+function exportFavs(){
+  const blob = new Blob([JSON.stringify({app:'biblia',favs},null,1)],{type:'application/json'});
+  const name = 'biblia-favoritos-'+new Date().toISOString().slice(0,10)+'.json';
+  const file = new File([blob], name, {type:'application/json'});
+  if(navigator.canShare && navigator.canShare({files:[file]})) navigator.share({files:[file]}).catch(()=>{});
+  else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+}
+$('#bkIn').onchange = async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{ const d=JSON.parse(await f.text()); if(!d.favs) throw 0; Object.assign(favs,d.favs); LS.set('favs',favs); toast('Favoritos importados'); render(); scrollToVerse(S.v); drawSettings(); }
+  catch(err){ toast('Arquivo de favoritos inválido'); }
+};
+$('#fileIn').onchange = async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{ const k=await importFile(f); toast(VERS[k].sigla+' importada'); $('#welcome').classList.remove('open'); render(); scrollToVerse(S.v); if($('#settings').classList.contains('open')) drawSettings(); }
+  catch(err){ toast('Erro: '+err.message); $('#wStatus').textContent='Erro: '+err.message; }
+};
+
+/* ================= Botões principais ================= */
+$('#title').onclick = openPicker;
+$('#bPrev').onclick = ()=> step(-1);
+$('#bNext').onclick = ()=> step(1);
+$('#bSearch').onclick = ()=>{ $('#sBookBtn').textContent = BOOKS[S.b][1]; openSheet('search'); if(!$('#sIn').value) setTimeout(()=>$('#sIn').focus(),50); else doSearch(); };
+$('#bFav').onclick = ()=>{ drawFavs(); openSheet('favs'); };
+$('#bCmp').onclick = ()=>{
+  if(!other()){ toast('Instale a outra versão em Configurações'); return; }
+  const v=S.v; S.cmp=!S.cmp; render(); scrollToVerse(v); toast(S.cmp?'Comparando NVI e ACF':'Comparação desligada');
+};
+$('#verBtn').onclick = ()=>{
+  const o = other(); if(!o){ toast('Só há uma versão instalada'); return; }
+  const v=S.v; S.ver=o; render(); scrollToVerse(v); toast('Lendo na '+VERS[o].sigla);
+};
+$('#setBtn').onclick = ()=>{ drawSettings(); openSheet('settings'); };
+$('#back').onclick = e=>{
+  if(e.target.closest('#backX')){ hist=[]; updBack(); return; }
+  const h=hist.pop(); if(h) go(h.b,h.c,h.v,{push:false}); updBack();
+};
+
+/* ================= Início ================= */
+$('#wDown').onclick = async ()=>{
+  const st = m=> $('#wStatus').textContent=m;
+  $('#wDown').disabled=true;
+  try{
+    for(const k in VERS) if(!bible[k]) await download(k, st);
+    st(''); $('#welcome').classList.remove('open'); render(); scrollToVerse(S.v);
+  }catch(err){ st('Não foi possível baixar: '+err.message+'. Verifique a internet ou use "Importar arquivo".'); }
+  $('#wDown').disabled=false;
+};
+$('#wFile').onclick = ()=> $('#fileIn').click();
+
+(async function init(){
+  applyPrefs();
+  if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+  try{ for(const k in VERS){ const d = await idbGet(k); if(d) bible[k]=d; } }catch(e){}
+  if(!loaded().length){ $('#welcome').classList.add('open'); return; }
+  const v = S.v; render(); scrollToVerse(v);
+})();
+
+if('serviceWorker' in navigator) window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
