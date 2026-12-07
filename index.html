@@ -88,6 +88,12 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 .grid{display:grid;gap:8px}
 .g-books{grid-template-columns:repeat(3,1fr)}
 .g-nums{grid-template-columns:repeat(5,1fr)}
+@media (min-width:700px){
+  .g-books{grid-template-columns:repeat(5,1fr)}
+  .g-nums{grid-template-columns:repeat(10,1fr)}
+  .sh-body{max-width:900px;width:100%;margin:0 auto}
+  #act .box{max-width:620px;margin:0 auto}
+}
 .cell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;font-weight:600}
 .g-books .cell{padding:9px 4px 8px}
 .g-books .cell b{display:block;font-size:17px}
@@ -242,7 +248,7 @@ const BOOKS = [
 ['Gênesis','Gn'],['Êxodo','Êx'],['Levítico','Lv'],['Números','Nm'],['Deuteronômio','Dt'],['Josué','Js'],['Juízes','Jz'],['Rute','Rt'],['1 Samuel','1Sm'],['2 Samuel','2Sm'],['1 Reis','1Rs'],['2 Reis','2Rs'],['1 Crônicas','1Cr'],['2 Crônicas','2Cr'],['Esdras','Ed'],['Neemias','Ne'],['Ester','Et'],['Jó','Jó'],['Salmos','Sl'],['Provérbios','Pv'],['Eclesiastes','Ec'],['Cânticos','Ct'],['Isaías','Is'],['Jeremias','Jr'],['Lamentações','Lm'],['Ezequiel','Ez'],['Daniel','Dn'],['Oseias','Os'],['Joel','Jl'],['Amós','Am'],['Obadias','Ob'],['Jonas','Jn'],['Miqueias','Mq'],['Naum','Na'],['Habacuque','Hc'],['Sofonias','Sf'],['Ageu','Ag'],['Zacarias','Zc'],['Malaquias','Ml'],
 ['Mateus','Mt'],['Marcos','Mc'],['Lucas','Lc'],['João','Jo'],['Atos','At'],['Romanos','Rm'],['1 Coríntios','1Co'],['2 Coríntios','2Co'],['Gálatas','Gl'],['Efésios','Ef'],['Filipenses','Fp'],['Colossenses','Cl'],['1 Tessalonicenses','1Ts'],['2 Tessalonicenses','2Ts'],['1 Timóteo','1Tm'],['2 Timóteo','2Tm'],['Tito','Tt'],['Filemom','Fm'],['Hebreus','Hb'],['Tiago','Tg'],['1 Pedro','1Pe'],['2 Pedro','2Pe'],['1 João','1Jo'],['2 João','2Jo'],['3 João','3Jo'],['Judas','Jd'],['Apocalipse','Ap']];
 const NT = 39; // índice de Mateus
-const APP_VER = '3'; // acompanha o número em sw.js (biblia-v3)
+const APP_VER = '4'; // acompanha o número em sw.js (biblia-v4)
 
 /* ================= Utilitários ================= */
 const $ = s => document.querySelector(s);
@@ -420,9 +426,10 @@ function openAct(b,c,v, showCmp){
   $('#actTxt').innerHTML = h;
   $('#aFavTx').textContent = favs[key] ? 'Desmarcar' : 'Favoritar';
   $('#aCmp').style.display = o ? '' : 'none';
+  if(!$('#act').classList.contains('open')) pushNav();
   $('#act').classList.add('open');
 }
-function closeAct(){ $('#act').classList.remove('open'); }
+function closeAct(fromPop){ if(!$('#act').classList.contains('open')) return; $('#act').classList.remove('open'); if(fromPop!==true) popNav(); }
 $('#act').addEventListener('click', e=>{ if(e.target.id==='act') closeAct(); });
 $('#aClose').onclick = closeAct;
 $('#aCmp').onclick = ()=> openAct(act.b,act.c,act.v,true);
@@ -448,8 +455,18 @@ $('#aShare').onclick = async ()=>{
 };
 
 /* ================= Telas ================= */
-function openSheet(id){ document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden'; }
-function closeSheet(id){ document.getElementById(id).classList.remove('open'); if(!document.querySelector('.sheet.open')) document.body.style.overflow=''; }
+/* Botão "voltar" do Android: fecha a tela aberta em vez de sair do app */
+let navDepth=0, ignorePop=0;
+function pushNav(){ navDepth++; history.pushState({tela:navDepth}, ''); }
+function popNav(){ if(navDepth>0){ navDepth--; ignorePop++; history.back(); } }
+window.addEventListener('popstate', ()=>{
+  if(ignorePop>0){ ignorePop--; return; }
+  if(navDepth>0) navDepth--;
+  if($('#act').classList.contains('open')){ closeAct(true); return; }
+  const open=[...document.querySelectorAll('.sheet.open')].pop(); if(open) closeSheet(open.id, true);
+});
+function openSheet(id){ const el=document.getElementById(id); if(!el.classList.contains('open')) pushNav(); el.classList.add('open'); document.body.style.overflow='hidden'; }
+function closeSheet(id, fromPop){ const el=document.getElementById(id); if(!el.classList.contains('open')) return; el.classList.remove('open'); if(!document.querySelector('.sheet.open')) document.body.style.overflow=''; if(fromPop!==true) popNav(); }
 document.querySelectorAll('[data-close]').forEach(b=> b.onclick = ()=> closeSheet(b.closest('.sheet').id));
 
 /* ---------- Seletor ---------- */
