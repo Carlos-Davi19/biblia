@@ -66,7 +66,28 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 #bar button.on{color:var(--ac)}
 #bar button:disabled{opacity:.3}
 #back{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 72px);z-index:19;display:none;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.15);border-radius:99px;padding:6px 6px 6px 14px;font-size:14px;font-weight:600;white-space:nowrap}
-#back.show{display:flex}
+#back.show{display:flex;animation:fadeIn .25s}
+#back.hide{opacity:0;transition:opacity .6s;pointer-events:none}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.bm{background:none;color:inherit;border-bottom:3px solid var(--ac);padding:0 1px}
+.bmr{font-family:var(--ui);font-size:.7em;color:var(--ac);margin-right:2px}
+.mkbox{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.mkbox div{flex:1;min-width:0;font-size:14px}
+.mkbox small{display:block;color:var(--tx2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptabs{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 12px;padding:2px 14px 4px;scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptab{flex:none;max-width:210px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.ptab b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptab small{display:block;font-size:11.5px;color:var(--tx2);margin:2px 0 5px}
+.ptab .pbar{height:5px}
+.ptab.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.today{background:var(--bg2);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.today b{font-size:15px}
+.orow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.orow:first-of-type{border-top:0}
+.orow div{flex:1;min-width:0}
+.orow small{display:block;color:var(--tx2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orow .pbar{height:5px;margin-top:5px}
 /* planos */
 body.ctx #content{padding-top:calc(var(--st) + 104px)}
 #ppill{position:fixed;left:0;right:0;top:calc(var(--st) + 55px);z-index:18;display:none;align-items:center;gap:8px;background:var(--bg2);border-bottom:1px solid var(--line);padding:6px 10px 6px 16px;font-size:12.5px;cursor:pointer}
@@ -217,7 +238,7 @@ html.bold #content .v sup{font-weight:800}
 #act .txt{font-family:var(--rd);font-size:17px;line-height:1.45;margin:0 4px 12px;max-height:40vh;overflow:auto}
 #act .txt .alt{display:block;margin-top:8px;color:var(--alt)}
 #act .txt b{font-family:var(--ui);font-size:12px;color:var(--ac)}
-#act .btns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#act .btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #act .btns button{background:var(--bg2);border-radius:14px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600}
 #act .cancel{width:100%;margin-top:10px;padding:14px;border-radius:14px;background:var(--bg2);font-weight:600}
 
@@ -276,6 +297,7 @@ html.bold #content .v sup{font-weight:800}
   <div class="sh-body">
     <div class="field"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg><input id="refIn" placeholder="Ir para… ex.: jo 3 16, sl 23, 1co 13" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div>
     <div class="hint" id="refHint"></div>
+    <div id="pkMark"></div>
     <div id="pkBody"></div>
   </div>
 </section>
@@ -327,6 +349,7 @@ html.bold #content .v sup{font-weight:800}
     <button id="aShare"><svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>Enviar</button>
     <button id="aAud"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Ouvir</button>
     <button id="aCmp"><svg viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></svg>Comparar</button>
+    <button id="aMark"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span id="aMarkTx">Parei aqui</span></button>
   </div>
   <button class="cancel" id="aClose">Fechar</button>
 </div></div>
@@ -356,8 +379,12 @@ const BOOKS = [
 ['Gênesis','Gn'],['Êxodo','Êx'],['Levítico','Lv'],['Números','Nm'],['Deuteronômio','Dt'],['Josué','Js'],['Juízes','Jz'],['Rute','Rt'],['1 Samuel','1Sm'],['2 Samuel','2Sm'],['1 Reis','1Rs'],['2 Reis','2Rs'],['1 Crônicas','1Cr'],['2 Crônicas','2Cr'],['Esdras','Ed'],['Neemias','Ne'],['Ester','Et'],['Jó','Jó'],['Salmos','Sl'],['Provérbios','Pv'],['Eclesiastes','Ec'],['Cânticos','Ct'],['Isaías','Is'],['Jeremias','Jr'],['Lamentações','Lm'],['Ezequiel','Ez'],['Daniel','Dn'],['Oseias','Os'],['Joel','Jl'],['Amós','Am'],['Obadias','Ob'],['Jonas','Jn'],['Miqueias','Mq'],['Naum','Na'],['Habacuque','Hc'],['Sofonias','Sf'],['Ageu','Ag'],['Zacarias','Zc'],['Malaquias','Ml'],
 ['Mateus','Mt'],['Marcos','Mc'],['Lucas','Lc'],['João','Jo'],['Atos','At'],['Romanos','Rm'],['1 Coríntios','1Co'],['2 Coríntios','2Co'],['Gálatas','Gl'],['Efésios','Ef'],['Filipenses','Fp'],['Colossenses','Cl'],['1 Tessalonicenses','1Ts'],['2 Tessalonicenses','2Ts'],['1 Timóteo','1Tm'],['2 Timóteo','2Tm'],['Tito','Tt'],['Filemom','Fm'],['Hebreus','Hb'],['Tiago','Tg'],['1 Pedro','1Pe'],['2 Pedro','2Pe'],['1 João','1Jo'],['2 João','2Jo'],['3 João','3Jo'],['Judas','Jd'],['Apocalipse','Ap']];
 const NT = 39; // índice de Mateus
-const APP_VER = '6'; // acompanha o número em sw.js (biblia-v6)
+const APP_VER = '7'; // acompanha o número em sw.js (biblia-v7)
 const NOVIDADES = {
+  '7': ['<b>Planos juntos</b>: ao criar um plano, escolha "Começar junto com" (ex.: M\'Cheyne – Família + Individual). Na tela do plano, as abas no alto alternam entre eles e "Seus outros planos" mostra o progresso de cada um.',
+        '<b>Marcador "Parei aqui"</b>: toque na palavra em que parou e escolha <b>Parei em “…”</b>. A palavra fica sublinhada com 🔖, e o marcador aparece no seletor de livros, nos Favoritos e no plano, com o botão "Continuar de onde parei".',
+        'O aviso "Voltar para…" agora some sozinho depois de alguns segundos.',
+        '<b>Continuar em outro aparelho</b>: Exportar salva <i>biblia-backup.json</i> (guarde no OneDrive). No outro aparelho, Importar junta o progresso e abre onde você parou.'],
   '6': ['<b>Planos de leitura</b> (botão Planos na barra inferior): Bíblia em 6 meses, 1, 2 ou 3 anos, ou um plano personalizado (Bíblia, AT, NT ou livros escolhidos, com prazo e ordem).',
         "<b>Devocional M'Cheyne</b>: Família, Individual ou Completo, começando no dia 1 ou pelo calendário.",
         'Acompanhamento: porcentagem concluída, dia atual, dias de atraso ou adiantamento, dias seguidos, tempo restante, previsão de término e atividade das últimas semanas.',
@@ -396,9 +423,16 @@ const index = {};        // índice de busca por versão
 const S = Object.assign({ ver:'nvi', b:42, c:3, v:1, cmp:false }, LS.get('pos',{}));
 const P = Object.assign({ fs:20, theme:'auto', bold:false, rate:1, voice:'', cont:true }, LS.get('prefs',{}));
 let favs = LS.get('favs', {});   // "b:c:v" -> timestamp
+let MARK = LS.get('mark', null); // marcador "parei aqui" {b,c,v,w,word,t}
 let hist = [];                   // pilha para "Voltar"
 
-function savePos(){ LS.set('pos', {ver:S.ver,b:S.b,c:S.c,v:S.v,cmp:S.cmp}); }
+let lastPosKey = [S.ver,S.b,S.c,S.v].join(':');
+function savePos(){
+  const k=[S.ver,S.b,S.c,S.v].join(':');
+  if(k!==lastPosKey){ S.t=Date.now(); lastPosKey=k; }
+  S.t=S.t||0;   // só "lido agora" quando a posição muda de fato
+  LS.set('pos', {ver:S.ver,b:S.b,c:S.c,v:S.v,cmp:S.cmp,t:S.t});
+}
 function savePrefs(){ LS.set('prefs', P); }
 function applyPrefs(){
   document.documentElement.style.setProperty('--fs', P.fs+'px');
@@ -452,7 +486,7 @@ function render(anim){
   let h = `<h1>${esc(BOOKS[S.b][0])}</h1><h2>${S.c}</h2>`;
   for(let i=0;i<n;i++){
     const k = S.b+':'+S.c+':'+(i+1);
-    const p = pri[i] != null ? esc(pri[i]) : '<i>(versículo não presente nesta versão)</i>';
+    const p = pri[i] != null ? (MARK && MARK.b===S.b && MARK.c===S.c && MARK.v===i+1 ? markWords(pri[i], MARK.w) : esc(pri[i])) : '<i>(versículo não presente nesta versão)</i>';
     if(sec){
       const s = sec[i] != null ? esc(sec[i]) : '<i>(não presente)</i>';
       h += `<p class="v${favs[k]?' fav':''}" data-v="${i+1}"><sup>${i+1}</sup><span class="pri"><b>${VERS[S.ver].sigla}</b>${p}</span><span class="alt"><b>${VERS[o].sigla}</b>${s}</span></p>`;
@@ -475,6 +509,12 @@ function render(anim){
   $('#bPrev').disabled = !pv; $('#bNext').disabled = !nx;
   if(TTS.on){ const el=curEls[TTS.v-1]; if(el) el.classList.add('reading'); }
   savePos();
+}
+function markWords(t, w){
+  let n=-1; return t.split(/(\s+)/).map(part=>{
+    if(!part || /^\s+$/.test(part)) return esc(part);
+    n++; return n===w ? `<span class="bmr">🔖</span><mark class="bm">${esc(part)}</mark>` : esc(part);
+  }).join('');
 }
 function prevOf(b,c){ if(c>1) return [b,c-1]; if(b>0) return [b-1, bible[S.ver][b-1].length]; return null; }
 function nextOf(b,c){ if(c<nChap(b)) return [b,c+1]; if(b<65) return [b+1,1]; return null; }
@@ -502,9 +542,12 @@ function step(dir){
   const t = dir>0 ? nextOf(S.b,S.c) : prevOf(S.b,S.c);
   if(t) go(t[0], t[1], 1, {push:false, anim: dir>0?'anim-l':'anim-r'});
 }
+let backT;
 function updBack(){
   const h = hist[hist.length-1];
-  $('#back').classList.toggle('show', !!h);
+  $('#back').classList.toggle('show', !!h); $('#back').classList.remove('hide');
+  clearTimeout(backT);
+  if(h) backT = setTimeout(()=>{ $('#back').classList.add('hide'); setTimeout(()=>{ if($('#back').classList.contains('hide')) $('#back').classList.remove('show','hide'); }, 650); }, 8000);
   if(h) $('#backTx').textContent = '↩ Voltar para '+ref(h.b,h.c,h.v>1?h.v:0);
 }
 // verso visível no topo (para manter a posição ao trocar versão/tamanho)
@@ -543,14 +586,36 @@ ctEl.addEventListener('click', e=>{
   if(g){ const [b,c]=g.dataset.go.split(',').map(Number); go(b,c,1,{push:false, anim: g.classList.contains('next')?'anim-l':'anim-r'}); return; }
   const v = e.target.closest('.v'); if(!v || tapMoved) return;
   if(window.getSelection && String(window.getSelection()).length) return;
-  openAct(S.b,S.c,+v.dataset.v);
+  openAct(S.b,S.c,+v.dataset.v, false, wordAt(e, v));
 });
+// índice da palavra tocada dentro do texto principal do versículo
+function wordAt(e, vEl){
+  try{
+    let node, off;
+    if(document.caretRangeFromPoint){ const r=document.caretRangeFromPoint(e.clientX,e.clientY); if(!r) return 0; node=r.startContainer; off=r.startOffset; }
+    else if(document.caretPositionFromPoint){ const r=document.caretPositionFromPoint(e.clientX,e.clientY); if(!r) return 0; node=r.offsetNode; off=r.offset; }
+    else return 0;
+    if(!node || node.nodeType!==3 || !vEl.contains(node)) return 0;
+    const root = vEl.querySelector('.pri') || vEl;
+    if(!root.contains(node)) return 0;
+    const skip = n => n.parentElement.closest('sup,.bmr,.alt,b');
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let pos=0, t;
+    while((t=walker.nextNode())){ if(skip(t)) continue; if(t===node){ pos+=off; break; } pos+=t.length; }
+    const text = verseText(S.ver,S.b,S.c,+vEl.dataset.v);
+    let idx=0, k=-1; for(const m of text.matchAll(/\S+/g)){ k++; if(m.index<=pos) idx=k; else break; }
+    return idx;
+  }catch(err){ return 0; }
+}
 
 /* ================= Ações do versículo ================= */
 let act = null;
 function verseText(k,b,c,v){ return (bible[k] && bible[k][b][c-1] && bible[k][b][c-1][v-1]) || ''; }
-function openAct(b,c,v, showCmp){
-  act = {b,c,v}; const key=b+':'+c+':'+v;
+function openAct(b,c,v, showCmp, w){
+  act = {b,c,v, w: w!=null ? w : (act && act.b===b && act.c===c && act.v===v ? act.w : 0)}; const key=b+':'+c+':'+v;
+  const words = verseText(S.ver,b,c,v).match(/\S+/g) || [''];
+  act.word = (words[act.w]||words[0]).replace(/[^\p{L}\p{N}'-]/gu,'');
+  $('#aMarkTx').textContent = 'Parei em “'+(act.word.length>12?act.word.slice(0,11)+'…':act.word)+'”';
   $('#actRef').textContent = ref(b,c,v);
   let h = `<b>${VERS[S.ver].sigla}</b> ${esc(verseText(S.ver,b,c,v))}`;
   const o = other();
@@ -566,6 +631,19 @@ $('#act').addEventListener('click', e=>{ if(e.target.id==='act') closeAct(); });
 $('#aClose').onclick = closeAct;
 $('#aCmp').onclick = ()=> openAct(act.b,act.c,act.v,true);
 $('#aAud').onclick = ()=>{ const v=act.v; closeAct(); playFrom(v); };
+$('#aMark').onclick = ()=>{
+  MARK = {b:act.b, c:act.c, v:act.v, w:act.w, word:act.word, t:Date.now()};
+  LS.set('mark', MARK);
+  const c = (typeof curReading==='function') && curReading();
+  if(c){ c.p.mark = Object.assign({}, MARK); c.p.mod=Date.now(); savePlans(); }
+  closeAct(); const y=window.scrollY; render(); window.scrollTo(0,y);
+  toast('🔖 Marcador: '+ref(MARK.b,MARK.c,MARK.v)+' — “'+MARK.word+'”');
+};
+function goMark(m){ m=m||MARK; if(!m) return; go(m.b,m.c,m.v,{flash:true}); }
+function markBox(m, label){
+  if(!m) return '';
+  return `<div class="mkbox"><div>🔖 <b>${label||'Onde você parou'}</b><small>${esc(ref(m.b,m.c,m.v))} — “${esc(m.word||'')}” · ${new Date(m.t).toLocaleDateString('pt-BR')}</small></div><button class="pill ac" data-gomark>Ir</button></div>`;
+}
 $('#aFav').onclick = ()=>{
   const k = act.b+':'+act.c+':'+act.v;
   if(favs[k]) delete favs[k]; else favs[k]=Date.now();
@@ -608,6 +686,7 @@ const PK = { step:'chap', b:0, c:1, test:'at' };
 function openPicker(){
   PK.step='chap'; PK.b=S.b; PK.test = S.b>=NT?'nt':'at';
   $('#refIn').value=''; $('#refHint').textContent='';
+  $('#pkMark').innerHTML = markBox(MARK);
   drawPicker(); openSheet('picker');
   $('#picker .sh-body').scrollTop = 0;
 }
@@ -641,6 +720,7 @@ $('#pkBody').addEventListener('click', e=>{
   if(t.dataset.c!=null){ PK.c=+t.dataset.c; PK.step='verse'; drawPicker(); return; }
   if(t.dataset.v!=null){ closeSheet('picker'); const v=+t.dataset.v; go(PK.b, PK.c, v, {flash: v>1}); }
 });
+$('#pkMark').addEventListener('click', e=>{ if(e.target.closest('[data-gomark]')){ closeSheet('picker'); goMark(); } });
 $('#pkBack').onclick = ()=>{ if(PK.step==='verse') PK.step='chap'; else if(PK.step==='chap'){ PK.step='books'; PK.test = PK.b>=NT?'nt':'at'; } drawPicker(); };
 $('#pkClose').onclick = ()=> closeSheet('picker');
 
@@ -733,11 +813,12 @@ $('#sRes').addEventListener('click', e=>{
 /* ---------- Favoritos ---------- */
 function drawFavs(){
   const keys = Object.keys(favs).sort((a,b)=>favs[b]-favs[a]);
-  $('#favBody').innerHTML = !keys.length ? '<div class="empty">Nenhum favorito ainda.<br>Toque em um versículo durante a leitura e escolha <b>Favoritar</b>.</div>'
+  $('#favBody').innerHTML = markBox(MARK) + (!keys.length ? '<div class="empty">Nenhum favorito ainda.<br>Toque em um versículo durante a leitura e escolha <b>Favoritar</b>.</div>'
    : keys.map(k=>{ const [b,c,v]=k.split(':').map(Number);
-      return `<div class="res" data-r="${b},${c},${v}"><div class="r"><span>${esc(ref(b,c,v))}</span><button class="rm" data-rm="${k}" aria-label="Remover"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></div>${esc(verseText(S.ver,b,c,v))}</div>`; }).join('');
+      return `<div class="res" data-r="${b},${c},${v}"><div class="r"><span>${esc(ref(b,c,v))}</span><button class="rm" data-rm="${k}" aria-label="Remover"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></div>${esc(verseText(S.ver,b,c,v))}</div>`; }).join(''));
 }
 $('#favBody').addEventListener('click', e=>{
+  if(e.target.closest('[data-gomark]')){ closeSheet('favs'); goMark(); return; }
   const rm=e.target.closest('[data-rm]');
   if(rm){ delete favs[rm.dataset.rm]; LS.set('favs',favs); drawFavs(); render(); scrollToVerse(S.v); return; }
   const r=e.target.closest('[data-r]'); if(!r) return;
@@ -767,8 +848,9 @@ function drawSettings(){
   }
   h += `<button class="big sec" id="impBtn" style="margin-top:12px">Importar versão de arquivo (.json)</button>
   <div class="lbl">Cópia de segurança</div>
-  <div class="row"><div class="t">Favoritos e planos<small>${Object.keys(favs).length} favorito(s) · ${plans.length} plano(s)</small></div>
+  <div class="row"><div class="t">Favoritos, planos e marcador<small>${Object.keys(favs).length} favorito(s) · ${plans.length} plano(s)</small></div>
     <div style="display:flex;gap:6px"><button class="pill" id="bkExp">Exportar</button><button class="pill" id="bkImp">Importar</button></div></div>
+  <div style="font-size:13px;color:var(--tx2);line-height:1.5;margin:8px 2px 0"><b>Para continuar em outro aparelho (iPhone ⇄ tablet):</b> toque em Exportar e salve o arquivo <i>biblia-backup.json</i> no OneDrive, substituindo o anterior. No outro aparelho, toque em Importar e escolha esse arquivo no OneDrive. O app junta o progresso dos dois aparelhos e abre onde você leu por último.</div>
   <div class="lbl">Sobre</div>
   <div class="row"><div class="t">Versão do app: ${APP_VER}</div><button class="pill ac" id="chkUpd">Verificar atualizações</button></div>
   <div style="font-size:13px;color:var(--tx2);line-height:1.5;margin-top:10px">Textos para uso pessoal, baixados do projeto aberto <i>thiagobodruk/biblia</i> e guardados somente neste aparelho. Toque em um versículo para favoritar, copiar ou comparar. Deslize para os lados para mudar de capítulo.</div>`;
@@ -801,8 +883,11 @@ $('#setBody').addEventListener('click', async e=>{
     render(); drawSettings(); }
 });
 function exportFavs(){
-  const blob = new Blob([JSON.stringify({app:'biblia',favs,plans},null,1)],{type:'application/json'});
-  const name = 'biblia-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  savePos();
+  const data = {app:'biblia', v:2, at:Date.now(), favs, plans, plansDel:LS.get('plansDel',[]), mark:MARK,
+                pos:{ver:S.ver,b:S.b,c:S.c,v:S.v,cmp:S.cmp,t:S.t}, rctx:RCTX};
+  const blob = new Blob([JSON.stringify(data)],{type:'application/json'});
+  const name = 'biblia-backup.json';     // sempre o mesmo nome: no OneDrive, substitua o anterior
   const file = new File([blob], name, {type:'application/json'});
   if(navigator.canShare && navigator.canShare({files:[file]})) navigator.share({files:[file]}).catch(()=>{});
   else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
@@ -810,11 +895,38 @@ function exportFavs(){
 $('#bkIn').onchange = async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   try{ const d=JSON.parse(await f.text()); if(!d.favs && !d.plans) throw 0;
-    if(d.favs){ Object.assign(favs,d.favs); LS.set('favs',favs); }
-    if(Array.isArray(d.plans)){ d.plans.forEach(np=>{ const k=plans.findIndex(x=>x.id===np.id); if(k>=0) plans[k]=np; else plans.push(np); SCHED.delete(np.id); }); savePlans(); }
-    toast('Cópia de segurança importada'); render(); scrollToVerse(S.v); drawSettings(); }
+    const r = mergeBackup(d);
+    drawSettings(); closeSheet('settings');
+    if(r.moved){ go(S.b,S.c,S.v,{push:false,flash:true}); if(RCTX) updCtx(); }
+    else { render(); scrollToVerse(S.v); }
+    toast(r.moved ? 'Sincronizado · continuando em '+ref(S.b,S.c,S.v) : 'Sincronizado · progresso dos dois aparelhos unido'); }
   catch(err){ toast('Arquivo de cópia de segurança inválido'); }
 };
+// junta o progresso dos dois aparelhos (nada lido é perdido) e adota a posição mais recente
+function mergeBackup(d){
+  if(d.favs){ for(const k in d.favs) if(!favs[k]) favs[k]=d.favs[k]; LS.set('favs',favs); }
+  const del = Array.from(new Set([...(LS.get('plansDel',[])), ...(d.plansDel||[])])); LS.set('plansDel', del);
+  plans = plans.filter(x=>!del.includes(x.id));
+  (d.plans||[]).forEach(np=>{
+    if(del.includes(np.id)) return;
+    const ep = plans.find(x=>x.id===np.id);
+    if(!ep){ plans.push(np); return; }
+    for(const k in (np.done||{})) if(!ep.done[k]) ep.done[k]=np.done[k];
+    ep.log=ep.log||{}; for(const k in (np.log||{})) ep.log[k]=Math.max(ep.log[k]||0, np.log[k]);
+    if((np.mod||0)>(ep.mod||0)){ ep.start=np.start; ep.name=np.name; ep.mod=np.mod; }
+    if(np.mark && (!ep.mark || np.mark.t>ep.mark.t)) ep.mark=np.mark;
+    SCHED.delete(ep.id);
+  });
+  savePlans();
+  if(d.mark && (!MARK || d.mark.t>MARK.t)){ MARK=d.mark; LS.set('mark',MARK); }
+  let moved=false;
+  if(d.pos && (d.pos.t||0) > (S.t||0)){
+    Object.assign(S, {b:d.pos.b, c:d.pos.c, v:d.pos.v||1, cmp:!!d.pos.cmp}); if(bible[d.pos.ver]) S.ver=d.pos.ver;
+    RCTX = d.rctx && plans.some(x=>x.id===d.rctx.pid) ? d.rctx : null; saveCtx();
+    moved=true;
+  }
+  return {moved};
+}
 $('#fileIn').onchange = async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   try{ const k=await importFile(f); toast(VERS[k].sigla+' importada'); $('#welcome').classList.remove('open'); render(); scrollToVerse(S.v); if($('#settings').classList.contains('open')) drawSettings(); }
@@ -974,6 +1086,7 @@ function cheer(p, s){
 function setDone(p,j,i,val){
   const k=j+':'+i, before=stats(p).pct, today=dStr();
   p.log = p.log||{};
+  p.mod=Date.now();
   if(val && !p.done[k]){ p.done[k]=Date.now(); p.log[today]=(p.log[today]||0)+1; }
   if(!val && p.done[k]){ delete p.done[k]; if(p.log[today]>1) p.log[today]--; else delete p.log[today]; }
   savePlans();
@@ -1008,6 +1121,7 @@ function drawPlans(){
   if(PV.view==='list'){
     $('#plTitle').textContent='Planos de leitura';
     if(!plans.length) h+='<div class="empty">Você ainda não tem planos.</div>';
+    else h+=todayBox(null);
     plans.forEach(p=>{
       const s=stats(p); const day=s.finished?null:dayOf(p,s.cur);
       h+=`<div class="pcard" data-open="${p.id}">
@@ -1059,6 +1173,11 @@ function drawPlans(){
       if(f.scope==='all') h+=`<div class="lbl">Ordem</div><div class="seg" id="fOrder">
           <button data-or="seq" class="${f.order==='seq'?'on':''}">Em sequência</button><button data-or="par" class="${f.order==='par'?'on':''}">AT e NT juntos</button></div>`;
     }
+    const others = PRESETS.filter(y=>y!==x);
+    if(x && x.mch) others.sort((a,b)=> (b.mch&&b.mch.length===2) - (a.mch&&a.mch.length===2));
+    h+=`<div class="lbl">Começar junto com</div><select id="fWith" style="width:100%;padding:12px 10px">
+        <option value="">Nenhum outro plano</option>${others.map(y=>`<option value="${y.key}"${f.with===y.key?' selected':''}>${y.name}</option>`).join('')}</select>
+        <div class="hint" style="margin-top:6px">Os dois planos começam na mesma data e você alterna entre eles, vendo o progresso de cada um.</div>`;
     const sum = setupSummary();
     h+=`<div class="sumbox${sum.err?' err':''}">${sum.html}</div>
         <button class="big" id="fGo"${sum.err?' disabled style="opacity:.5"':''}>Começar plano</button>`;
@@ -1069,6 +1188,7 @@ function drawPlans(){
     const s=stats(p);
     $('#plTitle').textContent=p.name;
     setBack('Planos',()=>{PV={view:'list'};drawPlans();});
+    if(plans.length>1) h+=`<div class="ptabs">${plans.map(q=>{ const t=stats(q); return `<button class="ptab${q===p?' on':''}" data-open="${q.id}"><b>${esc(q.name)}</b><small>${t.finished?'Concluído':'Dia '+(t.cur+1)+' · '+pctTx(t.pct)}</small>${bar(t.pct)}</button>`; }).join('')}</div>`;
     const R=46, C=2*Math.PI*R;
     h+=`<div class="hero">
       <svg class="ring" viewBox="0 0 110 110"><circle cx="55" cy="55" r="${R}" class="rb"/><circle cx="55" cy="55" r="${R}" class="rf" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(100,s.pct)/100)}"/><text x="55" y="53" class="rt">${pctTx(s.pct)}</text><text x="55" y="70" class="rs">concluído</text></svg>
@@ -1085,7 +1205,10 @@ function drawPlans(){
       </div>
       <div class="hint" style="margin:8px 2px 0">Início em ${fD(p.start)} · término previsto em ${fD(s.planEnd)}</div>`;
     if(!s.finished){
-      h+=`<div class="lbl">${s.cls==='late'?'Próxima leitura':'Leitura do dia'} — Dia ${s.cur+1}</div>${dayBlock(p,s.cur)}`;
+      h+=`<div class="lbl">${s.cls==='late'?'Próxima leitura':'Leitura do dia'} — Dia ${s.cur+1}</div>`;
+      if(p.mark) h+=markBox(p.mark,'Onde você parou neste plano').replace('data-gomark','data-gopmark');
+      h+=`${dayBlock(p,s.cur)}<button class="big" data-cont="${p.id}" style="margin-top:12px">${p.mark?'Continuar de onde parei':'Ler agora'}</button>`;
+      if(plans.length>1) h+=todayBox(p);
     }
     h+=`<div class="lbl">Atividade nas últimas 12 semanas</div>${heat(p.log||{})}`;
     h+=`<div class="lbl">Todos os dias</div><div id="daysList">${daysList(p,s)}</div>
@@ -1104,6 +1227,20 @@ function drawPlans(){
   B.innerHTML=h;
   if(PV.scrollTop!=null){ $('#plans .sh-body').scrollTop=PV.scrollTop; PV.scrollTop=null; } else $('#plans .sh-body').scrollTop=0;
   if(PV.view==='detail'){ const cur=$('#daysList .drow.cur'); /* deixa a lista pronta no dia atual */ }
+}
+// resumo das leituras de hoje em todos os planos (ou nos outros planos, quando 'except' é dado)
+function todayBox(except){
+  const list = plans.filter(q=>q!==except).map(q=>({q, s:stats(q)})).filter(o=>!o.s.finished);
+  if(!list.length) return '';
+  let tot=0, ok=0;
+  const rows = list.map(({q,s})=>{
+    const day=dayOf(q,s.cur); const n=day.length, d=day.filter((_,i)=>q.done[s.cur+':'+i]).length;
+    const todayIdx = Math.max(0, dDiff(q.start,dStr()));
+    if(s.cur<=todayIdx){ tot+=n; ok+=d; }
+    return `<div class="orow"><div><b>${esc(q.name)}</b><small>Dia ${s.cur+1} · ${esc(dayLabel(day,true))}</small>${bar(s.pct)}</div><button class="pill ac" data-cont="${q.id}">${d?'Continuar':'Ler'}</button></div>`;
+  }).join('');
+  const head = except ? '<b>Seus outros planos</b>' : `<b>Hoje</b> · ${ok} de ${tot} ${plural(tot,'leitura concluída','leituras concluídas')}`;
+  return `<div class="today">${head}${rows}</div>`;
 }
 let TW=null; function totalW(){ if(TW) return TW; TW=weights().reduce((t,b)=>t+b.reduce((u,c)=>u+c.reduce((v,x)=>v+x,0),0),0); return TW; }
 function calIndex(start){ const d=pDate(start); return dDiff(d.getFullYear()+'-01-01', start)%365+1; }
@@ -1143,7 +1280,7 @@ function heat(log){
 
 /* ---------- configuração do novo plano ---------- */
 function defaultForm(x){
-  return { name: x?x.name:'Meu plano', start: dStr(), mode:'d1', scope:'all', books:[], num:x&&x.months?x.months:3, unit:x&&x.months?'m':'m', order:'seq' };
+  return { with:'', name: x?x.name:'Meu plano', start: dStr(), mode:'d1', scope:'all', books:[], num:x&&x.months?x.months:3, unit:x&&x.months?'m':'m', order:'seq' };
 }
 function formDays(f){
   const n=Math.max(1, parseInt(f.num)||1);
@@ -1176,11 +1313,17 @@ function createPlan(){
     const un={d:['dia','dias'],w:['semana','semanas'],m:['mês','meses'],y:['ano','anos']}[f.unit]; const n=parseInt(f.num)||1;
     nm = `${what} em ${n} ${n===1?un[0]:un[1]}` + (f.scope==='all'&&f.order==='par'?' (AT + NT)':'');
   }
-  const p={ id:'p'+Date.now().toString(36), name:nm||'Plano', start:f.start, done:{}, log:{} };
-  if(x && x.mch){ p.type='mch'; p.cols=x.mch; p.offset = f.mode==='cal' ? calIndex(f.start)-1 : 0; }
-  else { p.type='bible'; p.def = x ? {scope:'all', days:dDiff(f.start, addM(f.start,x.months)), order:'seq'} : PV.def; }
-  plans.push(p); savePlans();
-  PV={view:'detail', id:p.id}; drawPlans(); toast('Plano criado. Boa leitura!');
+  const mk = (pre, name, k) => {
+    const q={ id:'p'+Date.now().toString(36)+k, name, start:f.start, done:{}, log:{}, mod:Date.now() };
+    if(pre && pre.mch){ q.type='mch'; q.cols=pre.mch; q.offset = f.mode==='cal' ? calIndex(f.start)-1 : 0; }
+    else { q.type='bible'; q.def = pre ? {scope:'all', days:dDiff(f.start, addM(f.start,pre.months)), order:'seq'} : PV.def; }
+    return q;
+  };
+  const p = mk(x, nm||'Plano', 'a'); plans.push(p);
+  const y = f.with && PRESETS.find(z=>z.key===f.with);
+  if(y){ const q=mk(y, y.name, 'b'); q.group=p.group=p.id; plans.push(q); }
+  savePlans();
+  PV={view:'detail', id:p.id}; drawPlans(); toast(y ? 'Dois planos criados. Boa leitura!' : 'Plano criado. Boa leitura!');
 }
 
 /* ---------- eventos ---------- */
@@ -1188,6 +1331,7 @@ $('#plBody').addEventListener('click', e=>{
   const t=e.target.closest('button,[data-open],[data-day]'); if(!t) return;
   const d=t.dataset;
   if(d.cont){ const p=plans.find(x=>x.id===d.cont); continuePlan(p); return; }
+  if(d.gopmark!=null){ const p=plans.find(x=>x.id===PV.id); continuePlan(p); return; }
   if(d.open){ PV={view:'detail', id:d.open}; drawPlans(); return; }
   if(d.new!=null){ PV={view:'new'}; drawPlans(); return; }
   if(d.pre){ const x=PRESETS.find(y=>y.key===d.pre)||null; PV={view:'setup', preset:x, form:defaultForm(x)}; drawPlans(); return; }
@@ -1201,9 +1345,9 @@ $('#plBody').addEventListener('click', e=>{
   if(d.day!=null){ PV={view:'day', id:PV.id, j:+d.day}; drawPlans(); return; }
   if(d.resched!=null){ const p=plans.find(x=>x.id===PV.id); const s=stats(p);
     if(!confirm(`O dia ${s.cur+1} passará a ser hoje e as datas seguintes serão recalculadas. Continuar?`)) return;
-    p.start=addD(dStr(), -s.cur); savePlans(); keepAndDraw(); toast('Datas recalculadas'); return; }
+    p.start=addD(dStr(), -s.cur); p.mod=Date.now(); savePlans(); keepAndDraw(); toast('Datas recalculadas'); return; }
   if(d.del!=null){ const p=plans.find(x=>x.id===PV.id); if(!confirm(`Excluir o plano "${p.name}" e todo o progresso?`)) return;
-    plans=plans.filter(x=>x!==p); SCHED.delete(p.id); if(RCTX&&RCTX.pid===p.id){ RCTX=null; saveCtx(); updCtx(); } savePlans(); PV={view:plans.length?'list':'new'}; drawPlans(); return; }
+    plans=plans.filter(x=>x!==p); SCHED.delete(p.id); const dl=LS.get('plansDel',[]); dl.push(p.id); LS.set('plansDel',dl); if(RCTX&&RCTX.pid===p.id){ RCTX=null; saveCtx(); updCtx(); } savePlans(); PV={view:plans.length?'list':'new'}; drawPlans(); return; }
 });
 $('#plBody').addEventListener('input', e=>{ if(PV.view==='setup'){ readForm(); const s=setupSummary(); const box=$('#plBody .sumbox'); if(box){ box.innerHTML=s.html; box.classList.toggle('err',!!s.err); const b=$('#fGo'); b.disabled=!!s.err; b.style.opacity=s.err?.5:1; } } });
 $('#plBody').addEventListener('change', e=>{ if(PV.view==='setup' && (e.target.id==='fStart')){ readForm(); keepAndDraw(); } });
@@ -1214,6 +1358,7 @@ function readForm(){
   if(g('fStart')) f.start=g('fStart').value||dStr();
   if(g('fNum')) f.num=g('fNum').value;
   if(g('fUnit')) f.unit=g('fUnit').value;
+  if(g('fWith')) f.with=g('fWith').value;
 }
 function keepAndDraw(){ readForm(); PV.scrollTop=$('#plans .sh-body').scrollTop; drawPlans(); }
 
@@ -1222,13 +1367,21 @@ function curReading(){ if(!RCTX) return null; const p=plans.find(x=>x.id===RCTX.
 function continuePlan(p){
   const s=stats(p); if(s.finished){ toast('Plano concluído!'); return; }
   const day=dayOf(p,s.cur); const i=day.findIndex((_,k)=>!p.done[s.cur+':'+k]);
-  startReading(p.id, s.cur, Math.max(0,i));
+  startReading(p.id, s.cur, Math.max(0,i), true);
 }
-function startReading(pid,j,i){ RCTX={pid,j,i,s:0}; saveCtx(); closeSheet('plans'); openSeg(); }
-function openSeg(){
+function startReading(pid,j,i,useMark){
+  RCTX={pid,j,i,s:0};
+  const c=curReading(), m=c && c.p.mark;
+  let mv=0;
+  if(useMark!==false && m){ const k=c.r.findIndex(sg=>sg[0]===m.b && sg[1]===m.c && (!sg[2]||m.v>=sg[2]) && (!sg[3]||m.v<=sg[3])); if(k>=0){ RCTX.s=k; mv=m.v; } }
+  saveCtx(); closeSheet('plans'); openSeg(mv);
+  if(mv>1) toast('🔖 Retomando onde você parou');
+}
+function openSeg(atV){
   const c=curReading(); if(!c){ RCTX=null; saveCtx(); updCtx(); return; }
   const seg=c.r[RCTX.s]||c.r[0];
-  go(seg[0], seg[1], seg[2]||1, {flash: (seg[2]||1)>1});
+  const v = atV || seg[2] || 1;
+  go(seg[0], seg[1], v, {flash: v>1});
   updCtx();
 }
 function updCtx(){
@@ -1259,6 +1412,7 @@ function planDecor(){
 function finishReading(){
   const c=curReading(); if(!c) return;
   setDone(c.p, RCTX.j, RCTX.i, true);
+  if(c.p.mark && c.r.some(sg=>sg[0]===c.p.mark.b && sg[1]===c.p.mark.c)){ delete c.p.mark; savePlans(); }
   const nextI = c.day.findIndex((_,k)=>!c.p.done[RCTX.j+':'+k]);
   if(nextI>=0){ RCTX={pid:c.p.id, j:RCTX.j, i:nextI, s:0}; saveCtx(); toast('Leitura concluída ✓ Próxima: '+rLabel(c.day[nextI],true)); openSeg(); return; }
   const j=RCTX.j; RCTX=null; saveCtx(); updCtx(); render(); scrollToVerse(S.v);
