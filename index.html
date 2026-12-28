@@ -149,6 +149,33 @@ html[data-theme="dark"] .chip.late{background:#46301b;color:#f2b47e}
 .drow.ok .dl{color:var(--tx2)}
 .drow.cur{background:var(--bg2);border-radius:10px}
 .heat{display:flex;gap:4px}
+.calnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}
+.calnav b{font-size:16px;text-transform:capitalize}
+.calnav button{width:40px;height:36px;border-radius:10px;background:var(--bg2);font-size:18px;font-weight:700}
+.calnav .hj{width:auto;padding:0 12px;font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{font-size:11px;font-weight:700;color:var(--tx2);text-align:center;padding:2px 0}
+.cal .cd{min-height:66px;border-radius:9px;background:var(--card);border:1px solid var(--line);padding:3px 3px 4px;text-align:left;display:flex;flex-direction:column;overflow:hidden}
+.cal .cd .n{font-size:11px;font-weight:800;line-height:1.1;margin-bottom:2px}
+.cal .cd .n small{font-weight:600;opacity:.7;font-size:9px;margin-left:2px}
+.cal .cd .r{font-size:9.5px;line-height:1.2;color:var(--tx2);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.cal .cd.out{background:transparent;border-color:transparent;opacity:.35}
+.cal .cd.ok{background:var(--ac);border-color:var(--ac)}
+.cal .cd.ok .n,.cal .cd.ok .r{color:var(--ac-tx)}
+.cal .cd.part{background:linear-gradient(135deg,var(--fav) 50%,var(--card) 50%);border-color:var(--ac)}
+.cal .cd.late{background:#fbe3cf;border-color:#f0b98a}
+html[data-theme="dark"] .cal .cd.late{background:#46301b;border-color:#7a4d25}
+@media (prefers-color-scheme:dark){html[data-theme="auto"] .cal .cd.late{background:#46301b;border-color:#7a4d25}}
+.cal .cd.tdy{box-shadow:0 0 0 2px var(--tx) inset}
+.cal .cd.out{min-height:0}
+@media (max-width:699px){.cal .cd .n small{display:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--tx2);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line);background:var(--card)}
+.legend i.ok{background:var(--ac);border-color:var(--ac)}
+.legend i.part{background:linear-gradient(135deg,var(--fav) 50%,var(--card) 50%);border-color:var(--ac)}
+.legend i.late{background:#fbe3cf;border-color:#f0b98a}
+.legend i.tdy{box-shadow:0 0 0 2px var(--tx) inset}
+@media (min-width:700px){.cal .cd{min-height:92px;padding:5px}.cal .cd .r{font-size:11.5px;-webkit-line-clamp:5}.cal .cd .n{font-size:13px}}
 .heat .hc{display:flex;flex-direction:column;gap:4px;flex:1}
 .heat i{display:block;aspect-ratio:1;border-radius:4px;background:var(--bg2)}
 .heat i.l1{background:var(--ac);opacity:.35}.heat i.l2{background:var(--ac);opacity:.55}.heat i.l3{background:var(--ac);opacity:.8}.heat i.l4{background:var(--ac)}
@@ -383,8 +410,9 @@ const BOOKS = [
 ['Gênesis','Gn'],['Êxodo','Êx'],['Levítico','Lv'],['Números','Nm'],['Deuteronômio','Dt'],['Josué','Js'],['Juízes','Jz'],['Rute','Rt'],['1 Samuel','1Sm'],['2 Samuel','2Sm'],['1 Reis','1Rs'],['2 Reis','2Rs'],['1 Crônicas','1Cr'],['2 Crônicas','2Cr'],['Esdras','Ed'],['Neemias','Ne'],['Ester','Et'],['Jó','Jó'],['Salmos','Sl'],['Provérbios','Pv'],['Eclesiastes','Ec'],['Cânticos','Ct'],['Isaías','Is'],['Jeremias','Jr'],['Lamentações','Lm'],['Ezequiel','Ez'],['Daniel','Dn'],['Oseias','Os'],['Joel','Jl'],['Amós','Am'],['Obadias','Ob'],['Jonas','Jn'],['Miqueias','Mq'],['Naum','Na'],['Habacuque','Hc'],['Sofonias','Sf'],['Ageu','Ag'],['Zacarias','Zc'],['Malaquias','Ml'],
 ['Mateus','Mt'],['Marcos','Mc'],['Lucas','Lc'],['João','Jo'],['Atos','At'],['Romanos','Rm'],['1 Coríntios','1Co'],['2 Coríntios','2Co'],['Gálatas','Gl'],['Efésios','Ef'],['Filipenses','Fp'],['Colossenses','Cl'],['1 Tessalonicenses','1Ts'],['2 Tessalonicenses','2Ts'],['1 Timóteo','1Tm'],['2 Timóteo','2Tm'],['Tito','Tt'],['Filemom','Fm'],['Hebreus','Hb'],['Tiago','Tg'],['1 Pedro','1Pe'],['2 Pedro','2Pe'],['1 João','1Jo'],['2 João','2Jo'],['3 João','3Jo'],['Judas','Jd'],['Apocalipse','Ap']];
 const NT = 39; // índice de Mateus
-const APP_VER = '8'; // acompanha o número em sw.js (biblia-v8)
+const APP_VER = '9'; // acompanha o número em sw.js (biblia-v9)
 const NOVIDADES = {
+  '9': ['<b>Calendário do plano</b>: na tela de cada plano, um calendário mês a mês mostra em cada dia o que foi lido e o que será lido, com cores para lido, em andamento, atrasado e hoje. Toque em um dia para abrir as leituras.'],
   '8': ['<b>Palavras de Jesus em vermelho</b>, na NVI e na ACF, nos Evangelhos, em Atos e no Apocalipse. Para desligar: Configurações → Leitura.'],
   '7': ['<b>Planos juntos</b>: ao criar um plano, escolha "Começar junto com" (ex.: M\'Cheyne – Família + Individual). Na tela do plano, as abas no alto alternam entre eles e "Seus outros planos" mostra o progresso de cada um.',
         '<b>Marcador "Parei aqui"</b>: toque na palavra em que parou e escolha <b>Parei em “…”</b>. A palavra fica sublinhada com 🔖, e o marcador aparece no seletor de livros, nos Favoritos e no plano, com o botão "Continuar de onde parei".',
@@ -1260,7 +1288,7 @@ function drawPlans(){
       h+=`${dayBlock(p,s.cur)}<button class="big" data-cont="${p.id}" style="margin-top:12px">${p.mark?'Continuar de onde parei':'Ler agora'}</button>`;
       if(plans.length>1) h+=todayBox(p);
     }
-    h+=`<div class="lbl">Atividade nas últimas 12 semanas</div>${heat(p.log||{})}`;
+    h+=`<div class="lbl">Calendário do plano</div>${planCal(p,s)}`;
     h+=`<div class="lbl">Todos os dias</div><div id="daysList">${daysList(p,s)}</div>
       <div class="lbl">Opções</div>
       <button class="big sec" data-resched>Recomeçar as datas a partir de hoje</button>
@@ -1271,7 +1299,8 @@ function drawPlans(){
   else if(PV.view==='day'){
     const p=plans.find(x=>x.id===PV.id); const j=PV.j;
     $('#plTitle').textContent='Dia '+(j+1);
-    setBack(p.name,()=>{PV={view:'detail',id:p.id};drawPlans();});
+    const keep={calM:PV.calM, calFor:PV.calFor, scrollTop:PV.backTop};
+    setBack(p.name,()=>{PV=Object.assign({view:'detail',id:p.id},keep);drawPlans();});
     h+=`<div class="hint">${fDL(addD(p.start,j))}${p.type==='mch'?` · dia ${calDay(p,j)} do calendário`:''}</div>${dayBlock(p,j)}`;
   }
   B.innerHTML=h;
@@ -1312,6 +1341,29 @@ function daysList(p,s){
     const ok=dayDone(p,j), part=!ok && dayOf(p,j).some((_,i)=>p.done[j+':'+i]);
     h+=`<div class="drow${ok?' ok':''}${j===s.cur?' cur':''}" data-day="${j}"><span class="dn">${j+1}</span><span class="dl">${esc(dayLabel(dayOf(p,j),true))}<small>${fD(addD(p.start,j))}${j===s.cur?' · você está aqui':''}</small></span><span class="dk">${ok?'✓':part?'◐':''}</span></div>`;
   }
+  return h;
+}
+// calendário mensal: cada dia mostra o que foi lido e o que será lido
+function planCal(p,s){
+  const N=s.N, today=dStr(), todayIdx=dDiff(p.start,today);
+  if(!PV.calM || PV.calFor!==p.id){ PV.calFor=p.id; const ref0=addD(p.start, Math.min(N-1, s.cur)); PV.calM=ref0.slice(0,7); }
+  const [y,m]=PV.calM.split('-').map(Number);
+  const first=new Date(y,m-1,1), days=new Date(y,m,0).getDate();
+  const title=first.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const firstPlan=p.start.slice(0,7), lastPlan=addD(p.start,N-1).slice(0,7);
+  let h=`<div class="calnav"><button data-calm="-1"${PV.calM<=firstPlan?' disabled style="opacity:.3"':''}>‹</button><b>${title}</b>
+    <span style="display:flex;gap:6px"><button class="hj" data-calm="0">Hoje</button><button data-calm="1"${PV.calM>=lastPlan?' disabled style="opacity:.3"':''}>›</button></span></div><div class="cal">`;
+  ['D','S','T','Q','Q','S','S'].forEach(w=>h+=`<div class="wd">${w}</div>`);
+  for(let i=0;i<first.getDay();i++) h+='<div></div>';
+  for(let d=1; d<=days; d++){
+    const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, j=dDiff(p.start,ds);
+    if(j<0||j>=N){ h+=`<div class="cd out"><span class="n">${d}</span></div>`; continue; }
+    const day=dayOf(p,j), nd=day.filter((_,i)=>p.done[j+':'+i]).length;
+    const cls = nd===day.length ? 'ok' : nd ? 'part' : (j<todayIdx ? 'late' : '');
+    h+=`<button class="cd ${cls}${ds===today?' tdy':''}" data-day="${j}"><span class="n">${d}<small>dia ${j+1}</small></span><span class="r">${day.map(r=>esc(rLabel(r,true))).join('<br>')}</span></button>`;
+  }
+  h+=`</div><div class="legend"><span><i class="ok"></i>Lido</span><span><i class="part"></i>Em andamento</span><span><i class="late"></i>Atrasado</span><span><i></i>A ler</span><span><i class="tdy"></i>Hoje</span></div>
+    <div class="hint" style="margin-top:6px">Toque em um dia para ver as leituras, marcar ou ler.</div>`;
   return h;
 }
 function heat(log){
@@ -1392,7 +1444,11 @@ $('#plBody').addEventListener('click', e=>{
   if(t.id==='fGo'){ readForm(); createPlan(); return; }
   if(d.ck){ const p=plans.find(x=>x.id===PV.id); const [j,i]=d.ck.split(':').map(Number); setDone(p,j,i,!p.done[j+':'+i]); keepAndDraw(); return; }
   if(d.read){ const [j,i]=d.read.split(':').map(Number); startReading(PV.id,j,i); return; }
-  if(d.day!=null){ PV={view:'day', id:PV.id, j:+d.day}; drawPlans(); return; }
+  if(d.calm!=null){ const k=+d.calm; const p=plans.find(x=>x.id===PV.id);
+    if(k===0){ const s=stats(p); PV.calM=addD(p.start, Math.min(s.N-1, Math.max(0, dDiff(p.start,dStr())))).slice(0,7); }
+    else { const [y,m]=PV.calM.split('-').map(Number); const dt=new Date(y,m-1+k,1); PV.calM=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0'); }
+    keepAndDraw(); return; }
+  if(d.day!=null){ PV={view:'day', id:PV.id, j:+d.day, calM:PV.calM, calFor:PV.calFor, backTop:$('#plans .sh-body').scrollTop}; drawPlans(); return; }
   if(d.resched!=null){ const p=plans.find(x=>x.id===PV.id); const s=stats(p);
     if(!confirm(`O dia ${s.cur+1} passará a ser hoje e as datas seguintes serão recalculadas. Continuar?`)) return;
     p.start=addD(dStr(), -s.cur); p.mod=Date.now(); savePlans(); keepAndDraw(); toast('Datas recalculadas'); return; }
